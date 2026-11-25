@@ -172,7 +172,7 @@ test('strict stock mode: live feed expands with indexed images, deduplicates pro
  const originalFetch=globalThis.fetch,oldKey=process.env.SERPER_API_KEY,oldLimit=process.env.SERPER_DAILY_LIMIT;
  let imageCalls=0;
  try{
-  process.env.SERPER_API_KEY='test-only-key';process.env.REQUIRE_VERIFIED_STOCK='true';process.env.FEED_PREWARM='false';
+  process.env.SERPER_API_KEY='test-only-key';process.env.REQUIRE_VERIFIED_STOCK='true';process.env.FEED_PREWARM='false';process.env.FEED_ROUNDS_PER_LOAD='1';
   globalThis.fetch=async(url,options)=>{
    assert.ok(String(url).startsWith('https://google.serper.dev/'));
    if(String(url).endsWith('/images')){
@@ -195,7 +195,7 @@ test('strict stock mode: live feed expands with indexed images, deduplicates pro
   const first=(await a(`/feed/${initial.feedId}`)).data;
   assert.equal(first.items.length,2);assert.ok(first.items.every(x=>x.image.startsWith('/api/products/')));
   for(const x of first.items){const raw=await store.get('product',x.id);await store.put('product',x.id,{...raw,analyzedAt:new Date().toISOString()});}
-  await a(`/feed/${initial.feedId}/advance?offset=${first.cursorEnd}`,'POST',{});
+  // One advance = one search round now (photo checks run in the background instead of taking their own advance).
   await a(`/feed/${initial.feedId}/advance?offset=${first.cursorEnd}`,'POST',{});
   for(const p of await store.list('product'))if(p.store==='retailer.invalid')await store.put('product',p.id,{...p,availability:'in_stock',availabilityCheckedAt:new Date().toISOString(),analyzedAt:new Date().toISOString()});
   const next=(await a(`/feed/${initial.feedId}?offset=${first.cursorEnd}`)).data;
@@ -206,7 +206,7 @@ test('strict stock mode: live feed expands with indexed images, deduplicates pro
   const stopped=(await a(`/feed/${initial.feedId}/advance?offset=${next.cursorEnd}`,'POST',{})).data;
   assert.equal(stopped.canDiscover,false);assert.ok(stopped.warnings.some(x=>x.includes('cap')));
  }finally{
-  globalThis.fetch=originalFetch;
+  globalThis.fetch=originalFetch;delete process.env.FEED_ROUNDS_PER_LOAD;
   if(oldKey===undefined)delete process.env.SERPER_API_KEY;else process.env.SERPER_API_KEY=oldKey;
   delete process.env.SERPER_LIMIT_FLOOR;if(oldLimit===undefined)delete process.env.SERPER_DAILY_LIMIT;else process.env.SERPER_DAILY_LIMIT=oldLimit;
   delete process.env.REQUIRE_VERIFIED_STOCK;delete process.env.FEED_PREWARM;
@@ -350,7 +350,7 @@ test('fast first load: onboarding warms the first searches and the feed does not
   assert.ok(ids.includes('warm.invalid'),'warmed pieces are in the feed from the first load');
   assert.ok(Date.now()-started<3000,'first load does not wait on retailer stock checks');
   await a(`/feed/${feed.feedId}/advance`,'POST',{});
-  assert.equal(calls,2,'first advance reuses the warmed search instead of searching again');
   await settleBackground();
+  assert.equal(calls,4,'first advance reuses the two warmed searches (no 6) and pre-searches the next two for the next load');
  }finally{globalThis.fetch=originalFetch;if(oldKey===undefined)delete process.env.SERPER_API_KEY;else process.env.SERPER_API_KEY=oldKey;}
 });

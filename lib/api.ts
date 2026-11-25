@@ -18,7 +18,7 @@ export interface ApiProduct {
 }
 export interface Results {
  items:ApiProduct[];total:number;nextOffset:number|null;feedId?:string;cursorEnd?:number;canDiscover?:boolean;
- excludedIds?:string[];busy?:boolean;jobId?:string;canAdvance?:boolean;status?:string;processed?:number;
+ excludedIds?:string[];busy?:boolean;analyzing?:boolean;jobId?:string;canAdvance?:boolean;status?:string;processed?:number;
  discovered?:number;warnings?:string[];demo?:boolean;
 }
 export interface Filters {style?:string;color?:string;size?:string;category?:string;minPrice?:string;maxPrice?:string;shipping?:string;brand?:string;brandName?:string}

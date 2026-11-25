@@ -30,6 +30,14 @@ export function useCatalog(query:string,filters:Filters,preferences?:Preferences
      if(run!==generation.current)return;
      setState({key:cacheKey,items:result.items,response:result,loading:false,more:!!result.canAdvance,error:''});
     }
+    // Photo checks finish in the background: quietly re-rank twice without showing a spinner.
+    for(const wait of [5000,12000]){
+     if(!query||!result.analyzing||run!==generation.current)break;
+     await pause(wait);if(run!==generation.current)return;
+     result=await api<Results>(`/search/${result.jobId}`,'GET',undefined,controller.signal);
+     if(run!==generation.current)return;
+     const fresh=result;setState(s=>({...s,items:fresh.items,response:fresh}));
+    }
    }catch(e){if(run===generation.current&&!controller.signal.aborted)setState(s=>({...s,loading:false,more:false,error:e instanceof Error?e.message:'Could not load pieces.'}));}
   })();
   return()=>{generation.current=run+1;controller.abort()};

@@ -174,23 +174,31 @@ export function warmRound(profile,lib,round,filters={}){
     rounds.set(cacheKey,job);return job;
   })();
 }
+// Photo checks run after the response: new pieces show at once (judged from their listing text), and the
+// photo analysis re-ranks or removes them on the next load. Shared by the feed and search.
+export async function analyzeAll(ids){
+  const todo=[...new Set(ids)],n=analysisConcurrency();
+  for(let i=0;i<todo.length;i+=n)remember((await Promise.allSettled(todo.slice(i,i+n).map(key=>analyzeStored(key)))).filter(r=>r.status==='fulfilled'&&r.value).map(r=>r.value));
+}
+const roundsPerLoad=()=>Math.max(1,Math.min(3,Number(process.env.FEED_ROUNDS_PER_LOAD||2)));
 export async function advanceFeed(session,profile,lib){
   if(session.stopped||session.lockedAt&&Date.now()-session.lockedAt<120000)return session;
   const locked={...session,version:session.version+1,lockedAt:Date.now()};
   if(!await store.compareAndSwap('feed',session.id,session.owner,session.version,locked))return readFeed(session.id,session.owner);
   const next={...locked,version:locked.version+1,warnings:[]};
   try{
-    if(!next.pending.length){
-      if(next.round>=40){next.stopped=true;next.warnings=['You have explored this feed. Refresh later for more discoveries.'];}
-      else {
-        next.pending=await warmRound(profile,lib,next.round,next.filters);
-        next.round++;next.processed=0;
-      }
-    }else {
-      const batch=next.pending.slice(next.processed,next.processed+analysisConcurrency());
-      remember((await Promise.allSettled(batch.map(key=>analyzeStored(key)))).filter(r=>r.status==='fulfilled'&&r.value).map(r=>r.value));
-      next.processed+=batch.length;
-      if(next.processed>=next.pending.length){next.pending=[];next.processed=0;}
+    if(next.round>=40){next.stopped=true;next.warnings=['You have explored this feed. Refresh later for more discoveries.'];}
+    else {
+      // Several searches at once instead of one search then five-at-a-time photo checks per click.
+      const rounds=Array.from({length:Math.min(roundsPerLoad(),40-next.round)},(_,k)=>next.round+k);
+      const results=await Promise.allSettled(rounds.map(r=>warmRound(profile,lib,r,next.filters)));
+      if(results.every(r=>r.status==='rejected'))throw results[0].reason;
+      const found=results.flatMap(r=>r.status==='fulfilled'?r.value:[]);
+      const leftover=(next.pending||[]).slice(next.processed||0);
+      next.round+=rounds.length;next.pending=[];next.processed=0;
+      background(analyzeAll([...leftover,...found]));
+      // Search the following rounds now too, so the next "find more" is answered from cache.
+      if(process.env.FEED_PREWARM!=='false')for(let k=0;k<roundsPerLoad()&&next.round+k<40;k++)background(warmRound(profile,lib,next.round+k,next.filters));
     }
     const all=await products(),seen=new Set(next.productIds);
     for(const p of eligible(all,profile,lib,next.filters))if(!seen.has(p.id)){next.productIds.push(p.id);seen.add(p.id);}

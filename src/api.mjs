@@ -4,7 +4,7 @@ import {discoveryProvider} from './claude.mjs';
 import {isProductUrl} from './product-url.mjs';
 import {external,allowedByRobots} from './network.mjs';
 import {curatedProducts} from './curated.mjs';
-import {createFeed,readFeed,feedView,advanceFeed,warmRound,buildStarterPool} from './feed.mjs';
+import {createFeed,readFeed,feedView,advanceFeed,warmRound,buildStarterPool,analyzeAll} from './feed.mjs';
 import {productImage} from './media.mjs';
 import { signIn,signOut,user,refresh,assertEnvironment } from './auth.mjs';
 import { store,mutate } from './store.mjs';
@@ -45,7 +45,7 @@ async function product(key) {return await store.get('product',key)||curatedProdu
 async function searchView(job,p,lib,url) {
   const all=await catalog(),subset=all.filter(x=>job.productIds.includes(x.id)&&(config().demo||!x.demo&&x.image));
   const ranked=rankProducts(subset,{...p,preferences:job.preferences},interactions(lib),onboarding,job.filters,job.query,false,all);
-  return {...pages(config().demo?ranked:await checkAvailability(ranked),url),jobId:job.id,status:job.status,phase:job.phase,processed:job.processed||0,discovered:job.productIds.length,canAdvance:!['complete','error'].includes(job.status),warnings:job.warnings||[],demo:job.demo};
+  return {...pages(config().demo?ranked:await checkAvailability(ranked),url),jobId:job.id,status:job.status,phase:job.phase,processed:job.processed||0,discovered:job.productIds.length,canAdvance:!['complete','error'].includes(job.status),analyzing:(job.analyzingUntil||0)>Date.now(),warnings:job.warnings||[],demo:job.demo};
 }
 async function advance(job,uid) {
   if(['complete','error'].includes(job.status))return job;
@@ -65,14 +65,11 @@ async function advance(job,uid) {
         await store.put('cache',cacheKey,{productIds:next.analysisIds,expires:Date.now()+Number(process.env.SEARCH_TTL_HOURS||6)*3600000});
       }
       next.productIds=[...new Set([...next.productIds,...next.analysisIds])];
-      next.phase='analysis';next.processed=0;next.status=next.analysisIds.length?'pending':'complete';
-    } else {
-      const analysisIds=next.analysisIds||next.productIds;
-      const ids=analysisIds.slice(next.processed,next.processed+analysisConcurrency());
-      const results=await Promise.allSettled(ids.map(key=>analyzeStored(key)));
-      if(results.some(r=>r.status==='rejected')) next.warnings=[...new Set([...next.warnings,'Some products could not be analyzed and remain uncertain.'])];
-      next.processed+=ids.length;next.status=next.processed>=analysisIds.length?'complete':'pending';
     }
+    // Results show now; photo checks finish in the background and the page refreshes the ranking twice.
+    const analysisIds=next.analysisIds||next.productIds;
+    if(analysisIds.length){background(analyzeAll(analysisIds));next.analyzingUntil=Date.now()+30000;}
+    next.phase='analysis';next.processed=analysisIds.length;next.status='complete';
   } catch(e) {next.status='error';next.warnings=[...next.warnings,e instanceof HttpError?e.message:'Search could not finish. Cached results are still available.'];}
   next.lockedAt=0;
   await store.compareAndSwap('job',next.id,uid,locked.version,next);

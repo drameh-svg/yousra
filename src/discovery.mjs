@@ -158,13 +158,14 @@ export async function readRetailerPage(product) {
   } else {p.fetchNote=`Retailer returned ${response.status}`;p.pageFetchedAt=now();if([404,410].includes(response.status)){p.availability='out_of_stock';p.availabilityCheckedAt=now();}}
   return p;
 }
-// Retries rate limits (429) and brief outages (500/503) with a short wait. Before Nov 24 these failed silently:
+// Scripts (eval, refresh) retry rate limits (429) and brief outages with a short wait; live requests don't
+// (GEMINI_RETRIES defaults to 0) so a shopper never waits on a retry: the piece is analysed again later. Before Nov 24 these failed silently:
 // in the first prompt evaluation 87 of 107 photos were never analysed because of Gemini's per-minute limit.
 export async function gemini(parts) {
   await reserve('gemini');
-  const model=process.env.GEMINI_MODEL||'gemini-3.5-flash-lite',retries=Math.max(0,Math.min(5,Number(process.env.GEMINI_RETRIES??2)));
+  const model=process.env.GEMINI_MODEL||'gemini-3.5-flash-lite',retries=Math.max(0,Math.min(5,Number(process.env.GEMINI_RETRIES??0)));
   for(let attempt=0;;attempt++){
-    const response=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'x-goog-api-key':process.env.GEMINI_API_KEY,'content-type':'application/json'},body:JSON.stringify({contents:[{parts}],generationConfig:{temperature:0,responseMimeType:'application/json',maxOutputTokens:2400}}),signal:AbortSignal.timeout(20000)});
+    const response=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'x-goog-api-key':process.env.GEMINI_API_KEY,'content-type':'application/json'},body:JSON.stringify({contents:[{parts}],generationConfig:{temperature:0,responseMimeType:'application/json',maxOutputTokens:2400}}),signal:AbortSignal.timeout(Number(process.env.GEMINI_TIMEOUT_MS||15000))});
     if(response.ok){const data=await response.json();return JSON.parse(data.candidates?.[0]?.content?.parts?.map(x=>x.text||'').join('')||'{}');}
     if(attempt<retries&&[429,500,503].includes(response.status)){
       const wait=Math.min(30,Number(response.headers.get('retry-after'))||5*2**attempt);

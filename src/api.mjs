@@ -104,8 +104,8 @@ async function advance(job,uid) {
       const selectedStyle=!!next.filters?.style;
       const results=await Promise.allSettled(ids.map(key=>analyzeStored(key,{deferStyle:selectedStyle})));
       if(results.some(r=>r.status==='rejected')) next.warnings=[...new Set([...next.warnings,'Some products could not be analyzed and remain uncertain.'])];
-      // Style classify is optional enrichment. Brand-backed aesthetic sources already
-      // stamped discovery results; do not empty the feed when Modal/SigLIP is offline.
+      // Style selected: await trained classifier when STYLE_WORKER_* is set; otherwise
+      // brand-backed discovery stamps already allow results without Modal billing.
       if(selectedStyle){
         const { classifyStyleBatch, styleWorkerConfigured, enqueueStyleClassification } = await import('./style-classifier.mjs');
         if(styleWorkerConfigured()) await classifyStyleBatch(ids);

@@ -97,19 +97,28 @@ test('style in 2nd and 3rd position can match, with unequal rank weights', () =>
   assert.ok(ranked[0].match.score > ranked[1].match.score);
 });
 
-test('SigLIP mismatch alone fails aestheticMatch; style brand still passes brand-backed gate', () => {
-  const kotn = garment('brand', {
+test('trained classification miss is not overridden by style brand; unclassified brand still passes backup', () => {
+  const profile = { preferences: prefs(), swipes: [] };
+  const classifiedMiss = garment('miss', {
     brand: 'Kotn',
     store: 'kotn.com',
-    url: 'https://kotn.com/products/blue-maxi',
+    url: 'https://kotn.com/products/miss',
     styles: ['90s_minimalism'],
     styleClassification: { status: 'ok', ranked: [{ style: 'y2k', score: 0.5, rank: 1 }] },
   });
-  assert.equal(aestheticMatch(kotn, '90s_minimalism').pass, false);
-  assert.equal(isStyleBrandProduct(kotn, '90s_minimalism'), true);
-  assert.equal(styleFilterMatch(kotn, '90s_minimalism').via, 'brand');
-  const profile = { preferences: prefs(), swipes: [] };
-  assert.equal(rankProducts([kotn], profile, [], [], { style: '90s_minimalism' }).length, 1);
+  assert.equal(aestheticMatch(classifiedMiss, '90s_minimalism').pass, false);
+  assert.equal(isStyleBrandProduct(classifiedMiss, '90s_minimalism'), true);
+  assert.equal(styleFilterMatch(classifiedMiss, '90s_minimalism').pass, false, 'SigLIP ok miss wins over brand');
+  assert.equal(rankProducts([classifiedMiss], profile, [], [], { style: '90s_minimalism' }).length, 0);
+
+  const unclassifiedBrand = garment('backup', {
+    brand: 'Kotn',
+    store: 'kotn.com',
+    url: 'https://kotn.com/products/backup',
+    styleClassification: { status: 'unavailable', ranked: [] },
+  });
+  assert.equal(styleFilterMatch(unclassifiedBrand, '90s_minimalism').via, 'brand');
+  assert.equal(rankProducts([unclassifiedBrand], profile, [], [], { style: '90s_minimalism' }).length, 1);
 });
 
 test('unrelated brand + Gemini/text tags alone never pass when a style is selected', () => {

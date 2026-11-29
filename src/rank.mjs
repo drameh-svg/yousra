@@ -54,8 +54,7 @@ export function rankProducts(products, profile, interactions, swipes, filters={}
       if(named.length?!named.includes(filters.color):!colorFamilies(p.colors).includes(filters.color))return [];
     }
     // Aesthetic gate BEFORE coverage/modesty. Gemini/text tags never pass.
-    // Live path: brand-backed Serper sources (style retailers / discovery stamps).
-    // Optional: SigLIP top-3 when the worker has classified the image.
+    // Trained SigLIP top-3 when classified; brand-backed Serper backup when worker unset/unavailable.
     let aesthetic=null;
     if(filters.style){
       const clf=classifierStyle(filters.style);

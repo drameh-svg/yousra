@@ -1,4 +1,4 @@
-# Aesthetic filtering (brand-backed Serper + optional SigLIP)
+# Aesthetic filtering (SigLIP + brand-backed Serper backup)
 
 Full architecture write-up: Context store  
 `/cursor/stores/self/docs/aesthetic-classification-architecture.md`
@@ -9,24 +9,25 @@ Full architecture write-up: Context store
 
 Legacy labels (`whimsy`, `alternative`, `romantic`, `classic`, `casual`, `minimal`, `sporty`, `90s chic`, …) are **not** shown, accepted in filters, or remapped. Saved preferences containing them are **stripped** on read/write.
 
-## Live path (no Modal required)
+## Architecture (both paths stay wired)
 
-Style selection uses the **same pattern as modesty**:
-
-1. **Serper brand rotation** — retailers in `src/aesthetic-sources.json` for that style appear in every style-filtered search round (one brand per round, like `FEED_BRANDS`).
-2. **Extra aesthetic queries** — broad + marketplace Serper hints from the same config.
-3. **Post-filters** — `modestyMatch` (coverage) and price/budget still apply.
-4. **Style gate** — pass if the listing is from a style retailer, was stamped by style discovery (`aestheticQuery`), **or** (optional) SigLIP top-3 match when the worker is configured.
-
-Streetwear / earthy / clean_girl ship with popular backup brands so feeds are never empty for lack of named sources.
+| Layer | Role |
+| --- | --- |
+| **Trained SigLIP worker** | Still integrated: `STYLE_WORKER_URL` / `STYLE_WORKER_SECRET`, `aestheticMatch` (top-3), `classifyStyleBatch`, Modal/Python worker under `services/style-classifier/`. When configured and healthy, style-selected feeds **await classify** before ranking. |
+| **Brand-backed Serper** | No-Modal backup + discovery: retailers in `src/aesthetic-sources.json` rotate into every style-filtered search (like `FEED_BRANDS` for modesty). Unclassified / worker-unavailable products may pass via style retailer or `aestheticQuery` stamp. |
+| **Coverage + price** | Always applied (`modestyMatch`, budget/maxPrice). |
 
 Gemini/text `styles` tags **never** pass the aesthetic gate.
 
-## Optional SigLIP worker
+### Gate rules
 
-When `STYLE_WORKER_URL` + `STYLE_WORKER_SECRET` are set, classifications enrich ranking (top-3 weights). When unset (e.g. Modal T4 unpaid), style feeds **fail open** on brand-backed results — they do not stop discovery or show “classifier unavailable.”
+1. Product has `styleClassification.status === 'ok'` → **SigLIP top-3 only** (brand alone cannot override a trained miss).
+2. Worker unset, unavailable, or not yet classified → **brand-backed backup** (style retailer match or discovery stamp).
+3. Never empty a style feed solely because Modal is unpaid — discovery still runs with style brands.
 
-### Local optional worker
+Streetwear / earthy / clean_girl ship with popular backup brands so searches stay style-accurate without named sources from the original brief.
+
+## With the worker (optional)
 
 ```bash
 export STYLE_CLASSIFIER_PATH=/absolute/path/style_classifier_and_config.joblib
@@ -38,7 +39,7 @@ npm run dev
 
 Modal dry-run: `./scripts/modal-deploy.sh` (live only with `--approve-live` after approval).
 
-## Verify without Modal
+## Verify without Modal (no billing required)
 
 ```bash
 # leave STYLE_WORKER_URL unset
@@ -48,4 +49,4 @@ npm run dev
 # Price + coverage filters still narrow results
 ```
 
-On Vercel: do **not** set `STYLE_WORKER_URL`. Ensure `SERPER_API_KEY` is set so brand-backed discovery can run.
+On Vercel: omit `STYLE_WORKER_URL` until a worker is paid/hosted. Keep `SERPER_API_KEY` so brand-backed discovery can run. When you later set `STYLE_WORKER_*`, await-classify + top-3 ranking activate automatically.

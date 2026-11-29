@@ -123,8 +123,8 @@ export function saveNextBatch(profile,lib,seenNow=[]){
 }
 export async function createFeed(profile,lib,filters={}){
   let items=null,source='catalog';
-  // Optional SigLIP backfill when the worker is live. Style feeds no longer require it —
-  // brand-backed Serper + style retailers fill the gate without Modal.
+  // When the trained worker is configured, await classify before ranking (same as before).
+  // Brand-backed Serper still fills the feed when Modal/worker is unset — no hard stop.
   if(filters.style&&styleWorkerConfigured()&&!config().demo){
     const all=await products({fresh:true});
     const candidates=eligible(all,profile,lib,{...filters,style:''}).filter(p=>shouldClassify(p).run).slice(0,12);
@@ -222,7 +222,8 @@ export async function advanceFeed(session,profile,lib){
       }
     }else {
       const batch=next.pending.slice(next.processed,next.processed+analysisConcurrency());
-      // Coverage analysis first. Style classify is optional enrichment when Modal is configured.
+      // Coverage analysis first. When style is selected and the worker is live, await SigLIP
+      // classify before re-ranking (trained model path). Otherwise keep brand-backed discovery.
       remember((await Promise.allSettled(batch.map(key=>analyzeStored(key,{deferStyle:!!next.filters?.style})))).filter(r=>r.status==='fulfilled'&&r.value).map(r=>r.value));
       if(next.filters?.style&&styleWorkerConfigured()){
         const classified=await classifyStyleBatch(batch);

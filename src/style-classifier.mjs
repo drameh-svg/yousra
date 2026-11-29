@@ -1,6 +1,7 @@
 // Client + match policy for the SigLIP2 aesthetic worker.
-// Brand-backed Serper (style retailers) is the live gate when Modal is unpaid/offline.
-// SigLIP top-3 matching remains optional enrichment when STYLE_WORKER_URL is configured.
+// Architecture: trained classifier stays wired (STYLE_WORKER_*, aestheticMatch, classifyStyleBatch).
+// When the worker is configured and a product is classified, top-3 SigLIP is the aesthetic gate.
+// Brand-backed Serper (style retailers / discovery stamps) is the no-Modal backup so feeds are never empty.
 
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -52,7 +53,7 @@ export function expectedModelVersion() {
   return process.env.STYLE_MODEL_VERSION || `${STYLE_MODEL_ID}+trained_classifier`;
 }
 
-/** SigLIP-only match (top-N ranks). Used as optional enrichment; not required for style feeds. */
+/** SigLIP-only match (top-N ranks). Primary aesthetic signal when the worker has classified the image. */
 export function aestheticMatch(product, style) {
   const want = classifierStyle(style);
   if (!want || !isClassifierStyle(want)) return { pass: false, rank: null, score: 0, weight: 0, reason: 'not a classifier style' };
@@ -69,8 +70,15 @@ export function isStyleBrandProduct(product, style) {
   return styleRetailers(style).some(r => productFromBrand(product, r.domain, r.name));
 }
 
+function hasTrainedClassification(product) {
+  const sc = product?.styleClassification;
+  return sc?.status === 'ok' && Array.isArray(sc.ranked) && sc.ranked.length > 0;
+}
+
 /**
- * Live aesthetic gate: SigLIP when available, otherwise brand-backed Serper sources.
+ * Aesthetic gate:
+ * - Product classified by the trained worker → SigLIP top-3 only (brand alone cannot override).
+ * - Worker unset / unavailable / not yet classified → brand-backed Serper backup (retailer or discovery stamp).
  * Gemini/text `styles` tags never pass. Coverage and price remain separate filters.
  */
 export function styleFilterMatch(product, style) {
@@ -78,15 +86,18 @@ export function styleFilterMatch(product, style) {
   if (!want || !isClassifierStyle(want)) {
     return { pass: false, via: null, rank: null, score: 0, weight: 0, reason: 'not a classifier style' };
   }
-  const siglip = aestheticMatch(product, want);
-  if (siglip.pass) return { ...siglip, via: 'siglip' };
+  if (hasTrainedClassification(product)) {
+    const siglip = aestheticMatch(product, want);
+    if (siglip.pass) return { ...siglip, via: 'siglip' };
+    return { pass: false, via: null, rank: null, score: 0, weight: 0, reason: siglip.reason || 'no aesthetic match' };
+  }
   if (product?.aestheticQuery && classifierStyle(product.aestheticQuery) === want) {
     return { pass: true, via: 'discovery', rank: null, score: 0, weight: 0.35, reason: 'style brand discovery' };
   }
   if (isStyleBrandProduct(product, want)) {
     return { pass: true, via: 'brand', rank: null, score: 0, weight: 0.4, reason: 'style brand source' };
   }
-  return { pass: false, via: null, rank: null, score: 0, weight: 0, reason: siglip.reason || 'no aesthetic match' };
+  return { pass: false, via: null, rank: null, score: 0, weight: 0, reason: 'unclassified' };
 }
 
 function sha256(buf) {

@@ -4,7 +4,7 @@ import {curatedProducts} from './curated.mjs';
 import {contentModel,cosine,diversify,explore} from './recommend.mjs';
 import { modestyMatch } from './preferences.mjs';
 import { productAesthetics, normalizeStyles, colorFamilies, isAbaya, classifierStyle } from './taxonomy.mjs';
-import { aestheticMatch, styleMatchPolicy } from './style-classifier.mjs';
+import { styleFilterMatch, styleMatchPolicy } from './style-classifier.mjs';
 
 export const tokens = value => (String(value||'').toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]).map(x=>({dresses:'dress',skirts:'skirt',shirts:'shirt',blouses:'blouse',sweaters:'sweater',coats:'coat',jackets:'jacket',sleeves:'sleeve',trousers:'pants'}[x]||x));
 // Aesthetics and colour families are normalised so old tags, new tags and shades all line up.
@@ -53,13 +53,13 @@ export function rankProducts(products, profile, interactions, swipes, filters={}
       const named=colorFamilies([p.title]);
       if(named.length?!named.includes(filters.color):!colorFamilies(p.colors).includes(filters.color))return [];
     }
-    // Aesthetic gate BEFORE coverage/modesty. Brand/store alone never passes.
-    // CRITICAL: when a style is selected, ONLY SigLIP styleClassification may pass the gate — never Gemini/text tags.
+    // Aesthetic gate BEFORE coverage/modesty. Gemini/text tags never pass.
+    // Trained SigLIP top-3 when classified; brand-backed Serper backup when worker unset/unavailable.
     let aesthetic=null;
     if(filters.style){
       const clf=classifierStyle(filters.style);
       if(!clf) return [];
-      aesthetic=aestheticMatch(p,clf);
+      aesthetic=styleFilterMatch(p,clf);
       if(!aesthetic.pass) return [];
     }
     // Most retailers don't expose sizes. Confirmed sizes must match; unconfirmed ones stay, ranked lower and labelled.

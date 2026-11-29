@@ -240,7 +240,7 @@ function HomeFeed() {
       <section style={{ padding: "0 12px 60px" }}>
         {!filtered.length&&!loading&&!more&&!canLoad&&!error ? (
           <div style={{ textAlign: "center", padding: "60px 20px" }}>
-            <p style={{ color: "#637180", fontSize: "14px", marginBottom: "12px" }}>{catalog.response?.warnings?.some(w=>w.includes('Aesthetic classifier unavailable'))?'The aesthetic classifier is unavailable. Results will appear once the trained model is connected.':'Nothing matched — try a different search or remove the aesthetic filter.'}</p>
+            <p style={{ color: "#637180", fontSize: "14px", marginBottom: "12px" }}>Nothing matched — try a different search, adjust price or coverage, or clear the aesthetic filter.</p>
             <button onClick={clearAll} style={{ fontSize: "13px", color: "#352D27", textDecoration: "underline", background: "none", border: "none", cursor: "pointer" }}>Clear all filters</button>
           </div>
         ) : (

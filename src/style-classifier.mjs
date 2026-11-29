@@ -1,7 +1,8 @@
-// Client + match policy for the SigLIP2 aesthetic worker.
-// Architecture: trained classifier stays wired (STYLE_WORKER_*, aestheticMatch, classifyStyleBatch).
-// When the worker is configured and a product is classified, top-3 SigLIP is the aesthetic gate.
-// Brand-backed Serper (style retailers / discovery stamps) is the no-Modal backup so feeds are never empty.
+// Client + match policy for the SigLIP2 aesthetic classifier.
+// Paths (same pattern as modesty vision — Node on Vercel, no Modal required):
+//   1) STYLE_WORKER_URL + SECRET → remote Python worker (Modal/any host; optional exact fp32)
+//   2) Node ONNX SigLIP2 + exported LR weights (default when worker unset) — trained artifact
+// Brand-backed Serper remains discovery enrichment + offline backup. Gemini/text styles never pass.
 
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -11,6 +12,7 @@ import { styleRetailers } from './aesthetic-sources.mjs';
 import { background } from './background.mjs';
 import { external } from './network.mjs';
 import { store } from './store.mjs';
+import { expectedStyleModelVersion, loadStyleLrWeights, rankStylesFromEmbedding, styleLrConfigured } from './style-lr.mjs';
 import { hash, now, text } from './util.mjs';
 import { classifierStyle, isClassifierStyle } from './taxonomy.mjs';
 
@@ -45,12 +47,41 @@ export function styleMatchPolicy() {
   };
 }
 
+/** Remote Python/Modal (or any) worker — optional exact fp32 path. */
 export function styleWorkerConfigured() {
   return !!(process.env.STYLE_WORKER_URL && process.env.STYLE_WORKER_SECRET);
 }
 
+/**
+ * STYLE_INFER_BACKEND:
+ *   auto (default) — worker if set, else Node ONNX+LR
+ *   worker — remote only
+ *   node — Node ONNX+LR only
+ *   off — disable model path (brand backup only)
+ */
+export function styleInferBackend() {
+  // Tests stay offline unless they opt in (avoids Hub ONNX downloads in CI).
+  const fallback = process.env.NODE_ENV === 'test' ? 'off' : 'auto';
+  const raw = String(process.env.STYLE_INFER_BACKEND || fallback).toLowerCase();
+  if (['auto', 'worker', 'node', 'off'].includes(raw)) return raw;
+  return fallback;
+}
+
+/** True when a trained-model classify path can run (worker and/or Node ONNX+LR). */
+export function styleClassifierConfigured() {
+  const backend = styleInferBackend();
+  if (backend === 'off') return false;
+  if (backend === 'worker') return styleWorkerConfigured();
+  if (backend === 'node') return styleLrConfigured();
+  return styleWorkerConfigured() || styleLrConfigured();
+}
+
 export function expectedModelVersion() {
-  return process.env.STYLE_MODEL_VERSION || `${STYLE_MODEL_ID}+trained_classifier`;
+  try {
+    return expectedStyleModelVersion(loadStyleLrWeights());
+  } catch {
+    return process.env.STYLE_MODEL_VERSION || `${STYLE_MODEL_ID}+trained_classifier`;
+  }
 }
 
 /** SigLIP-only match (top-N ranks). Primary aesthetic signal when the worker has classified the image. */
@@ -144,47 +175,89 @@ export function shouldClassify(product, { force = false } = {}) {
   return { run: true };
 }
 
+function classificationPayload(product, { ranked, imageHash, imageId, modelVersion, status = 'ok', backend }) {
+  return {
+    ...product,
+    styleImageHash: imageHash || null,
+    styleClassification: {
+      status,
+      modelVersion: modelVersion || expectedModelVersion(),
+      imageId: imageId || imageHash || hash(product.image).slice(0, 32),
+      imageHash: imageHash || null,
+      sourceImage: product.image,
+      ranked,
+      backend: backend || null,
+      classifiedAt: now(),
+      error: null,
+    },
+  };
+}
+
+async function classifyViaWorker(product) {
+  let payload;
+  try {
+    payload = await callStyleWorker({ imageUrl: product.image });
+  } catch (first) {
+    if (first.code === 'STYLE_UNAVAILABLE') throw first;
+    const bytes = await fetchImageBytes(product.image);
+    const digest = sha256(bytes);
+    payload = await callStyleWorker({ imageBase64: bytes.toString('base64') });
+    payload.imageHash = payload.imageHash || digest;
+    payload.imageId = payload.imageId || digest;
+  }
+  const ranked = Array.isArray(payload.ranked) ? payload.ranked.slice(0, 3).map((r, i) => ({
+    style: text(r.style, 40),
+    score: Number(r.score) || 0,
+    rank: Number(r.rank) || i + 1,
+  })) : [];
+  return classificationPayload(product, {
+    ranked,
+    imageHash: payload.imageHash,
+    imageId: payload.imageId || payload.imageHash,
+    modelVersion: payload.modelVersion,
+    status: payload.status || 'ok',
+    backend: 'worker',
+  });
+}
+
+async function classifyViaNode(product) {
+  const { embedImageBytes, imageBytesHash } = await import('./style-embed.mjs');
+  const bytes = await fetchImageBytes(product.image);
+  const digest = imageBytesHash(bytes);
+  const embedding = await embedImageBytes(bytes);
+  const ranked = rankStylesFromEmbedding(Array.from(embedding), { topK: 3 });
+  return classificationPayload(product, {
+    ranked,
+    imageHash: digest,
+    imageId: digest,
+    modelVersion: expectedModelVersion(),
+    backend: `node-onnx:${process.env.STYLE_ONNX_DTYPE || 'q4'}`,
+  });
+}
+
 export async function classifyProduct(product, { force = false } = {}) {
   const gate = shouldClassify(product, { force });
   if (!product?.image) {
     return { ...product, styleClassification: { status: 'missing_image', modelVersion: expectedModelVersion(), ranked: [], classifiedAt: now(), error: null } };
   }
   if (!gate.run) return product;
-  if (!styleWorkerConfigured()) {
-    return { ...product, styleClassification: { status: 'unavailable', modelVersion: expectedModelVersion(), ranked: [], classifiedAt: now(), error: 'STYLE_WORKER_URL/SECRET unset' } };
+  if (!styleClassifierConfigured()) {
+    return { ...product, styleClassification: { status: 'unavailable', modelVersion: expectedModelVersion(), ranked: [], classifiedAt: now(), error: 'Style classifier unset (STYLE_INFER_BACKEND=off or missing weights)' } };
   }
+  const backend = styleInferBackend();
+  const preferWorker = styleWorkerConfigured() && backend !== 'node';
+  const allowNode = styleLrConfigured() && backend !== 'worker';
   try {
-    let payload;
-    try {
-      payload = await callStyleWorker({ imageUrl: product.image });
-    } catch (first) {
-      // Retry once with bytes when URL fetch from the worker fails or for broken CDN auth.
-      if (first.code === 'STYLE_UNAVAILABLE') throw first;
-      const bytes = await fetchImageBytes(product.image);
-      const digest = sha256(bytes);
-      payload = await callStyleWorker({ imageBase64: bytes.toString('base64') });
-      payload.imageHash = payload.imageHash || digest;
-      payload.imageId = payload.imageId || digest;
+    if (preferWorker) {
+      try {
+        return await classifyViaWorker(product);
+      } catch (workerErr) {
+        if (!allowNode || workerErr.code === 'STYLE_AUTH') throw workerErr;
+        return await classifyViaNode(product);
+      }
     }
-    const ranked = Array.isArray(payload.ranked) ? payload.ranked.slice(0, 3).map((r, i) => ({
-      style: text(r.style, 40),
-      score: Number(r.score) || 0,
-      rank: Number(r.rank) || i + 1,
-    })) : [];
-    return {
-      ...product,
-      styleImageHash: payload.imageHash || null,
-      styleClassification: {
-        status: payload.status || 'ok',
-        modelVersion: payload.modelVersion || expectedModelVersion(),
-        imageId: payload.imageId || payload.imageHash || hash(product.image).slice(0, 32),
-        imageHash: payload.imageHash || null,
-        sourceImage: product.image,
-        ranked,
-        classifiedAt: payload.classifiedAt || now(),
-        error: null,
-      },
-    };
+    if (allowNode) return await classifyViaNode(product);
+    throw Object.assign(new Error('Style worker not configured'), { code: 'STYLE_UNAVAILABLE' });
   } catch (e) {
     const status = e.code === 'STYLE_UNAVAILABLE' ? 'unavailable' : 'error';
     return {
@@ -213,7 +286,7 @@ export async function classifyAndStore(productId, { force = false } = {}) {
 // Selected-style requests must wait for the model before applying the style gate.
 // Keep unselected feeds on the existing background ingestion path.
 export async function classifyStyleBatch(productIds) {
-  if (!styleWorkerConfigured()) return { products: [], unavailable: true };
+  if (!styleClassifierConfigured()) return { products: [], unavailable: true };
   const settled = await Promise.allSettled([...new Set(productIds)].map(id => classifyAndStore(id)));
   const products = settled.flatMap(result => result.status === 'fulfilled' && result.value ? [result.value] : []);
   return { products, unavailable: settled.some(result => result.status === 'rejected') || products.some(p => p.styleClassification?.status !== 'ok') };

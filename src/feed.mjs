@@ -11,7 +11,7 @@ import {config,hash,id,now,HttpError} from './util.mjs';
 import {background} from './background.mjs';
 import {normalizeStyles,classifierStyle,isClassifierStyle} from './taxonomy.mjs';
 import {strictStock} from './stock.mjs';
-import {classifyStyleBatch,styleWorkerConfigured,shouldClassify,enqueueStyleClassification} from './style-classifier.mjs';
+import {classifyStyleBatch,styleClassifierConfigured,shouldClassify,enqueueStyleClassification} from './style-classifier.mjs';
 import {styleBrandNames,discoverAestheticExtras} from './aesthetic-sources.mjs';
 
 export const feedInteractions=lib=>Object.entries(lib.reactions).map(([productId,r])=>({...r,productId,saved:lib.collections.some(c=>!c.system&&c.productIds.includes(productId))}));
@@ -123,9 +123,9 @@ export function saveNextBatch(profile,lib,seenNow=[]){
 }
 export async function createFeed(profile,lib,filters={}){
   let items=null,source='catalog';
-  // When the trained worker is configured, await classify before ranking (same as before).
-  // Brand-backed Serper still fills the feed when Modal/worker is unset — no hard stop.
-  if(filters.style&&styleWorkerConfigured()&&!config().demo){
+  // When the trained classifier is configured (Node ONNX+LR or remote worker), await classify before ranking.
+  // Brand-backed Serper still fills the feed when the model path is off — no hard stop.
+  if(filters.style&&styleClassifierConfigured()&&!config().demo){
     const all=await products({fresh:true});
     const candidates=eligible(all,profile,lib,{...filters,style:''}).filter(p=>shouldClassify(p).run).slice(0,12);
     if(candidates.length)remember((await classifyStyleBatch(candidates.map(p=>p.id))).products);
@@ -222,10 +222,10 @@ export async function advanceFeed(session,profile,lib){
       }
     }else {
       const batch=next.pending.slice(next.processed,next.processed+analysisConcurrency());
-      // Coverage analysis first. When style is selected and the worker is live, await SigLIP
+      // Coverage analysis first. When style is selected and the classifier is live, await SigLIP
       // classify before re-ranking (trained model path). Otherwise keep brand-backed discovery.
       remember((await Promise.allSettled(batch.map(key=>analyzeStored(key,{deferStyle:!!next.filters?.style})))).filter(r=>r.status==='fulfilled'&&r.value).map(r=>r.value));
-      if(next.filters?.style&&styleWorkerConfigured()){
+      if(next.filters?.style&&styleClassifierConfigured()){
         const classified=await classifyStyleBatch(batch);
         remember(classified.products);
       }else if(next.filters?.style){

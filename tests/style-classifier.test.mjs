@@ -12,8 +12,10 @@ process.env.LOCAL_DB_PATH = join(await mkdtemp(join(tmpdir(), 'yousra-style-')),
 delete process.env.STYLE_WORKER_URL;
 delete process.env.STYLE_WORKER_SECRET;
 delete process.env.SERPER_API_KEY;
+// Unit tests must not download ONNX; brand-backup + LR math are covered without the Hub.
+process.env.STYLE_INFER_BACKEND = 'off';
 
-const { aestheticMatch, styleFilterMatch, styleMatchPolicy, shouldClassify, classifyProduct, classifyStyleBatch, isStyleBrandProduct } = await import('../src/style-classifier.mjs');
+const { aestheticMatch, styleFilterMatch, styleMatchPolicy, shouldClassify, classifyProduct, classifyStyleBatch, isStyleBrandProduct, styleClassifierConfigured, styleInferBackend } = await import('../src/style-classifier.mjs');
 const { store } = await import('../src/store.mjs');
 const { rankProducts } = await import('../src/rank.mjs');
 const { defaultPreferences } = await import('../src/preferences.mjs');
@@ -21,6 +23,7 @@ const { discoveryCandidates } = await import('../src/discovery.mjs');
 const { aestheticQueries, styleBrandNames, styleRetailers } = await import('../src/aesthetic-sources.mjs');
 const { sanitizeStyles } = await import('../src/style-preferences.mjs');
 const { feedQuery } = await import('../src/feed.mjs');
+const { loadStyleLrWeights, rankStylesFromEmbedding, predictStyleProba } = await import('../src/style-lr.mjs');
 
 const prefs = () => {
   const p = defaultPreferences();
@@ -206,6 +209,7 @@ test('selected-style batch persists worker predictions before ranking', async ()
   const oldFetch = globalThis.fetch;
   process.env.STYLE_WORKER_URL = 'https://worker.example';
   process.env.STYLE_WORKER_SECRET = 'test-secret';
+  process.env.STYLE_INFER_BACKEND = 'worker';
   try {
     await store.put('product', 'selected-batch', garment('selected-batch', { styleClassification: undefined }));
     globalThis.fetch = async (url) => {
@@ -225,6 +229,7 @@ test('selected-style batch persists worker predictions before ranking', async ()
     globalThis.fetch = oldFetch;
     delete process.env.STYLE_WORKER_URL;
     delete process.env.STYLE_WORKER_SECRET;
+    process.env.STYLE_INFER_BACKEND = 'off';
   }
 });
 
@@ -274,4 +279,30 @@ test('saved preferences: legacy aesthetics are dropped, seven labels kept', () =
   const { styles, dropped } = sanitizeStyles(['90s_minimalism', 'whimsy', 'alternative', 'sporty', 'clean girl', 'romantic', 'y2k']);
   assert.deepEqual(styles.sort(), ['90s_minimalism', 'clean_girl', 'y2k'].sort());
   assert.ok(dropped.includes('whimsy') && dropped.includes('alternative') && dropped.includes('sporty') && dropped.includes('romantic'));
+});
+
+test('exported LR weights load and softmax ranks seven SigLIP classes', () => {
+  const weights = loadStyleLrWeights();
+  assert.equal(weights.coef.length, 7);
+  assert.equal(weights.coef[0].length, 768);
+  assert.deepEqual(weights.classes, ['90s_minimalism', 'clean_girl', 'coquette', 'earthy', 'grunge', 'streetwear', 'y2k']);
+  // Unit vector along first dim — deterministic proba sum and top-k shape.
+  const emb = new Array(768).fill(0);
+  emb[0] = 1;
+  const proba = predictStyleProba(emb, weights);
+  assert.equal(proba.length, 7);
+  const sum = proba.reduce((a, b) => a + b.score, 0);
+  assert.ok(Math.abs(sum - 1) < 1e-9);
+  const ranked = rankStylesFromEmbedding(emb, { topK: 3, weights });
+  assert.equal(ranked.length, 3);
+  assert.equal(ranked[0].rank, 1);
+  assert.ok(ranked[0].score >= ranked[1].score);
+});
+
+test('STYLE_INFER_BACKEND=auto enables Node path without Modal worker', () => {
+  assert.equal(styleInferBackend(), 'off');
+  assert.equal(styleClassifierConfigured(), false);
+  process.env.STYLE_INFER_BACKEND = 'auto';
+  assert.equal(styleClassifierConfigured(), true, 'shipped LR weights enable Node classify without STYLE_WORKER_*');
+  process.env.STYLE_INFER_BACKEND = 'off';
 });

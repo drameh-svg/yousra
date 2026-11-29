@@ -1,8 +1,19 @@
-# Style classifier worker (SigLIP2 + joblib)
+# Style classifier (SigLIP2 + trained LR)
 
-Separate Python service used by the Yusra Node backend. **Do not run SigLIP2 on Vercel request paths.**
+## Production path (no Modal) — Node on Vercel
 
-## Artifact delivery
+Same pattern as modesty vision (Gemini/Claude over HTTP from Node):
+
+1. Shipped artifact: `style_lr_weights.json` (LogisticRegression head exported from the Colab joblib).
+2. Runtime: `@huggingface/transformers` loads `onnx-community/siglip2-base-patch16-224-ONNX` vision (`STYLE_ONNX_DTYPE=q4` by default) → pooler → L2 normalize → LR softmax.
+3. Set optional `HF_TOKEN` on Vercel for Hub rate limits. Leave `STYLE_WORKER_URL` unset.
+4. Re-export weights: `python3 scripts/export-style-lr-weights.py /path/to/style_classifier_and_config.joblib`
+
+## Optional remote Python worker (exact fp32 / Modal)
+
+Separate FastAPI service. Use when you want Colab-parity Torch embeddings instead of ONNX q4.
+
+### Artifact delivery
 
 1. Obtain `style_classifier_and_config.joblib` from the training Colab export (never invent a replacement).
 2. Place it on the inference host under an ops-controlled directory.

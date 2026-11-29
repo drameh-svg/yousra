@@ -1,15 +1,15 @@
 {
-  "_comment": "Config-editable Serper search hints for classifier aesthetics. Named sources are query hints only — brand name alone never passes aesthetic/coverage/price filters. streetwear/earthy/clean_girl: broad queries from style_descriptions (zip/board context); no named retailers yet.",
+  "_comment": "Brand-backed Serper sources for shopper aesthetics. Retailers listed for a style are rotated into every style-filtered search (same pattern as FEED_BRANDS for modesty). Brand match + discovery stamps pass the style gate when SigLIP is offline; Gemini/text tags never pass. Coverage and price filters still apply. streetwear/earthy/clean_girl use popular backup brands so searches still return style-accurate results.",
   "grunge": {
     "retailers": [
-      "Minga London",
-      "Isabella Vrana",
-      "Dollfaceonline",
-      "Ariadnaw",
-      "Pixie Rebels",
-      "Oborn Studios",
-      "attempt.com.cn",
-      "Venia"
+      { "name": "Minga London", "domain": "minga.london" },
+      { "name": "Isabella Vrana", "domain": "isabellavrana.com" },
+      { "name": "Dollfaceonline", "domain": "dollfaceonline.com" },
+      { "name": "Ariadnaw", "domain": "ariadnaw.com" },
+      { "name": "Pixie Rebels", "domain": "pixierebels.com" },
+      { "name": "Oborn Studios", "domain": "obornstudios.com" },
+      { "name": "attempt.com.cn" },
+      { "name": "Venia", "domain": "venia.com" }
     ],
     "queries": [
       "grunge women clothing",
@@ -19,14 +19,14 @@
   },
   "90s_minimalism": {
     "retailers": [
-      "Kotn",
-      "Geel",
-      "ASOS",
-      "Bemu",
-      "Low Classic",
-      "Uniqlo",
-      "Mocatrend",
-      "Jawda Modest"
+      { "name": "Kotn", "domain": "kotn.com" },
+      { "name": "Geel", "domain": "geel.com" },
+      { "name": "ASOS", "domain": "asos.com" },
+      { "name": "Bemu" },
+      { "name": "Low Classic", "domain": "lowclassic.com" },
+      { "name": "Uniqlo", "domain": "uniqlo.com" },
+      { "name": "Mocatrend" },
+      { "name": "Jawda Modest", "domain": "jawdamodest.com" }
     ],
     "queries": [
       "90s minimalist women clothing",
@@ -36,9 +36,9 @@
   },
   "y2k": {
     "retailers": [
-      "Byreclaim",
-      "Pixie Rebels",
-      "Oborn Studios"
+      { "name": "Byreclaim", "domain": "byreclaim.com" },
+      { "name": "Pixie Rebels", "domain": "pixierebels.com" },
+      { "name": "Oborn Studios", "domain": "obornstudios.com" }
     ],
     "queries": [
       "y2k women clothing",
@@ -50,15 +50,16 @@
   },
   "coquette": {
     "retailers": [
-      "Deethelabel",
-      "Nokshi New York",
-      "Whimsigirl SGN",
-      "Emmalouthelabel",
-      "A Room London",
-      "Loveable Saturday",
-      "Brandy Melville",
-      "Femmenina",
-      "Cider"
+      { "name": "Deethelabel", "domain": "deethelabel.com" },
+      { "name": "Nokshi New York", "domain": "nokshinewyork.com" },
+      { "name": "Whimsigirl SGN" },
+      { "name": "Emmalouthelabel" },
+      { "name": "A Room London", "domain": "aroomlondon.com" },
+      { "name": "Loveable Saturday" },
+      { "name": "Brandy Melville", "domain": "brandymelvilleusa.com" },
+      { "name": "Femmenina" },
+      { "name": "Cider", "domain": "shopcider.com" },
+      { "name": "Lazy Oaf", "domain": "lazyoaf.com" }
     ],
     "queries": [
       "coquette women clothing",
@@ -70,7 +71,16 @@
     ]
   },
   "streetwear": {
-    "retailers": [],
+    "retailers": [
+      { "name": "Nike", "domain": "nike.com" },
+      { "name": "Abercrombie & Fitch", "domain": "abercrombie.com" },
+      { "name": "Zara", "domain": "zara.com" },
+      { "name": "Aritzia", "domain": "aritzia.com" },
+      { "name": "H&M", "domain": "hm.com" },
+      { "name": "Urban Outfitters", "domain": "urbanoutfitters.com" },
+      { "name": "ASOS", "domain": "asos.com" },
+      { "name": "Shein", "domain": "shein.com" }
+    ],
     "queries": [
       "streetwear women clothing",
       "oversized hoodie baggy jeans women",
@@ -79,7 +89,15 @@
     "marketplaces": []
   },
   "earthy": {
-    "retailers": [],
+    "retailers": [
+      { "name": "Free People", "domain": "freepeople.com" },
+      { "name": "Kotn", "domain": "kotn.com" },
+      { "name": "Omnes", "domain": "omnes.com" },
+      { "name": "Piper & Scoot", "domain": "piperandscoot.com" },
+      { "name": "East Essence", "domain": "eastessence.com" },
+      { "name": "Aab", "domain": "aabcollection.com" },
+      { "name": "Damson Madder", "domain": "damsonmadder.com" }
+    ],
     "queries": [
       "earthy boho women clothing",
       "linen rust olive crochet women",
@@ -88,7 +106,15 @@
     "marketplaces": []
   },
   "clean_girl": {
-    "retailers": [],
+    "retailers": [
+      { "name": "Uniqlo", "domain": "uniqlo.com" },
+      { "name": "Aritzia", "domain": "aritzia.com" },
+      { "name": "COS", "domain": "cos.com" },
+      { "name": "& Other Stories", "domain": "stories.com" },
+      { "name": "Arket", "domain": "arket.com" },
+      { "name": "Massimo Dutti", "domain": "massimodutti.com" },
+      { "name": "Haute Hijab", "domain": "hautehijab.com" }
+    ],
     "queries": [
       "clean girl aesthetic clothing women",
       "neutral solid basics matching set women",

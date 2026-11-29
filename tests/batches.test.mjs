@@ -39,7 +39,7 @@ test('filters match: abaya type, SigLIP aesthetics (not Gemini tags), shades, un
  ];
  const rank=f=>ids(rankProducts(catalog,profile(),[],[],f));
  assert.deepEqual(rank({category:'abaya'}),['abaya']);
- assert.deepEqual(rank({style:'coquette'}),['coquette1'],'style gate uses SigLIP ranks only');
+ assert.deepEqual(rank({style:'coquette'}),['coquette1'],'SigLIP ranks pass the style gate');
  assert.deepEqual(rank({style:'clean_girl'}),['clean1']);
  assert.equal(rank({style:'coquette'}).includes('cue'),false,'Gemini/text cues alone never pass a style filter');
  assert.deepEqual(rank({color:'green'}).sort(),['coquette1','cue']);

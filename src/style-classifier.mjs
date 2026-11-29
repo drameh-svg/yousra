@@ -1,16 +1,27 @@
 // Client + match policy for the SigLIP2 aesthetic worker.
-// Classification runs at ingestion / background jobs — never as a blocking shopper-path requirement
-// when the worker is down (status is stored; aesthetic gates simply fail closed for unclassified rows).
+// Brand-backed Serper (style retailers) is the live gate when Modal is unpaid/offline.
+// SigLIP top-3 matching remains optional enrichment when STYLE_WORKER_URL is configured.
 
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { styleRetailers } from './aesthetic-sources.mjs';
 import { background } from './background.mjs';
 import { external } from './network.mjs';
 import { store } from './store.mjs';
 import { hash, now, text } from './util.mjs';
 import { classifierStyle, isClassifierStyle } from './taxonomy.mjs';
+
+// Local copy of brand hostname / name match so this module does not import rank.mjs (cycle).
+const squash = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+function productFromBrand(p, domain, name = '') {
+  let h = '';
+  try { h = new URL(p.url).hostname.replace(/^www\./, '').toLowerCase(); } catch { /* ignore */ }
+  if (domain && (h === domain || h.endsWith(`.${domain}`))) return true;
+  const n = squash(name);
+  return n.length > 2 && [p.brand, p.store].some(v => squash(v) === n || squash(v) === `${n}com`);
+}
 
 const defaultsPath = join(dirname(fileURLToPath(import.meta.url)), '../services/style-classifier/config.defaults.json');
 let defaults;
@@ -41,6 +52,7 @@ export function expectedModelVersion() {
   return process.env.STYLE_MODEL_VERSION || `${STYLE_MODEL_ID}+trained_classifier`;
 }
 
+/** SigLIP-only match (top-N ranks). Used as optional enrichment; not required for style feeds. */
 export function aestheticMatch(product, style) {
   const want = classifierStyle(style);
   if (!want || !isClassifierStyle(want)) return { pass: false, rank: null, score: 0, weight: 0, reason: 'not a classifier style' };
@@ -51,6 +63,30 @@ export function aestheticMatch(product, style) {
   if (!hit) return { pass: false, rank: null, score: 0, weight: 0, reason: 'no aesthetic match' };
   const rank = Number(hit.rank);
   return { pass: true, rank, score: Number(hit.score), weight: policy.weights[rank] ?? 0, reason: `style rank ${rank}` };
+}
+
+export function isStyleBrandProduct(product, style) {
+  return styleRetailers(style).some(r => productFromBrand(product, r.domain, r.name));
+}
+
+/**
+ * Live aesthetic gate: SigLIP when available, otherwise brand-backed Serper sources.
+ * Gemini/text `styles` tags never pass. Coverage and price remain separate filters.
+ */
+export function styleFilterMatch(product, style) {
+  const want = classifierStyle(style);
+  if (!want || !isClassifierStyle(want)) {
+    return { pass: false, via: null, rank: null, score: 0, weight: 0, reason: 'not a classifier style' };
+  }
+  const siglip = aestheticMatch(product, want);
+  if (siglip.pass) return { ...siglip, via: 'siglip' };
+  if (product?.aestheticQuery && classifierStyle(product.aestheticQuery) === want) {
+    return { pass: true, via: 'discovery', rank: null, score: 0, weight: 0.35, reason: 'style brand discovery' };
+  }
+  if (isStyleBrandProduct(product, want)) {
+    return { pass: true, via: 'brand', rank: null, score: 0, weight: 0.4, reason: 'style brand source' };
+  }
+  return { pass: false, via: null, rank: null, score: 0, weight: 0, reason: siglip.reason || 'no aesthetic match' };
 }
 
 function sha256(buf) {

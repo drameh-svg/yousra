@@ -13,13 +13,14 @@ delete process.env.STYLE_WORKER_URL;
 delete process.env.STYLE_WORKER_SECRET;
 delete process.env.SERPER_API_KEY;
 
-const { aestheticMatch, styleMatchPolicy, shouldClassify, classifyProduct, classifyStyleBatch } = await import('../src/style-classifier.mjs');
+const { aestheticMatch, styleFilterMatch, styleMatchPolicy, shouldClassify, classifyProduct, classifyStyleBatch, isStyleBrandProduct } = await import('../src/style-classifier.mjs');
 const { store } = await import('../src/store.mjs');
 const { rankProducts } = await import('../src/rank.mjs');
 const { defaultPreferences } = await import('../src/preferences.mjs');
 const { discoveryCandidates } = await import('../src/discovery.mjs');
-const { aestheticQueries } = await import('../src/aesthetic-sources.mjs');
+const { aestheticQueries, styleBrandNames, styleRetailers } = await import('../src/aesthetic-sources.mjs');
 const { sanitizeStyles } = await import('../src/style-preferences.mjs');
+const { feedQuery } = await import('../src/feed.mjs');
 
 const prefs = () => {
   const p = defaultPreferences();
@@ -41,9 +42,9 @@ const garment = (id, overrides = {}) => ({
   price: 40,
   currency: 'USD',
   sizes: ['m'],
-  brand: 'Kotn',
-  store: 'kotn.com',
-  url: 'https://kotn.com/products/blue-maxi',
+  brand: 'OtherBrand',
+  store: 'otherbrand.example',
+  url: 'https://otherbrand.example/products/blue-maxi',
   productPage: true,
   image: 'https://cdn.example/img.jpg',
   ...overrides,
@@ -96,25 +97,59 @@ test('style in 2nd and 3rd position can match, with unequal rank weights', () =>
   assert.ok(ranked[0].match.score > ranked[1].match.score);
 });
 
-test('brand name alone never passes an aesthetic filter', () => {
-  const kotnOnly = garment('brand', {
+test('SigLIP mismatch alone fails aestheticMatch; style brand still passes brand-backed gate', () => {
+  const kotn = garment('brand', {
     brand: 'Kotn',
     store: 'kotn.com',
+    url: 'https://kotn.com/products/blue-maxi',
     styles: ['90s_minimalism'],
     styleClassification: { status: 'ok', ranked: [{ style: 'y2k', score: 0.5, rank: 1 }] },
   });
-  assert.equal(aestheticMatch(kotnOnly, '90s_minimalism').pass, false);
+  assert.equal(aestheticMatch(kotn, '90s_minimalism').pass, false);
+  assert.equal(isStyleBrandProduct(kotn, '90s_minimalism'), true);
+  assert.equal(styleFilterMatch(kotn, '90s_minimalism').via, 'brand');
   const profile = { preferences: prefs(), swipes: [] };
-  assert.equal(rankProducts([kotnOnly], profile, [], [], { style: '90s_minimalism' }).length, 0);
+  assert.equal(rankProducts([kotn], profile, [], [], { style: '90s_minimalism' }).length, 1);
 });
 
-test('Gemini/text style tags alone never pass when a style is selected', () => {
+test('unrelated brand + Gemini/text tags alone never pass when a style is selected', () => {
   const profile = { preferences: prefs(), swipes: [] };
   const geminiOnly = garment('g', { styles: ['earthy'], styleClassification: undefined });
   assert.equal(rankProducts([geminiOnly], profile, [], [], { style: 'earthy' }).length, 0);
 });
 
-test('style match still fails price and coverage filters', () => {
+test('discovery stamp passes style filter without SigLIP', () => {
+  const profile = { preferences: prefs(), swipes: [] };
+  const stamped = garment('d', { aestheticQuery: 'streetwear', styles: [] });
+  assert.equal(styleFilterMatch(stamped, 'streetwear').via, 'discovery');
+  assert.equal(rankProducts([stamped], profile, [], [], { style: 'streetwear' }).length, 1);
+  assert.equal(rankProducts([stamped], profile, [], [], { style: 'coquette' }).length, 0);
+});
+
+test('brand-backed style match still fails price and coverage filters', () => {
+  const profile = { preferences: prefs(), swipes: [] };
+  const ok = garment('ok', {
+    brand: 'Uniqlo',
+    store: 'uniqlo.com',
+    url: 'https://uniqlo.com/products/ok',
+  });
+  const pricey = garment('pricey', {
+    brand: 'Uniqlo',
+    store: 'uniqlo.com',
+    url: 'https://uniqlo.com/products/pricey',
+    price: 200,
+  });
+  const immodest = garment('short', {
+    brand: 'Uniqlo',
+    store: 'uniqlo.com',
+    url: 'https://uniqlo.com/products/short',
+    attributes: { sleeves: 'short', length: 'maxi' },
+  });
+  assert.deepEqual(rankProducts([ok, pricey], profile, [], [], { style: 'clean_girl', maxPrice: 50 }).map(x => x.id), ['ok']);
+  assert.deepEqual(rankProducts([ok, immodest], profile, [], [], { style: 'clean_girl' }).map(x => x.id), ['ok']);
+});
+
+test('style match still fails price and coverage filters with SigLIP ranks', () => {
   const profile = { preferences: prefs(), swipes: [] };
   const styled = withRanks('ok', [
     { style: 'clean_girl', score: 0.5 },
@@ -148,7 +183,7 @@ test('duplicate Serper results collapse by URL hash', () => {
   assert.equal(found[0].image, 'https://cdn.example/a.jpg');
 });
 
-test('missing images and mocked worker failure leave non-style results; style filters fail closed', async () => {
+test('missing images and mocked worker failure leave non-style results; unrelated brands fail style filter', async () => {
   const missing = await classifyProduct(garment('m', { image: null }));
   assert.equal(missing.styleClassification.status, 'missing_image');
   const down = await classifyProduct(garment('d'));
@@ -199,11 +234,31 @@ test('reclassify after model-version or image change', () => {
   delete process.env.STYLE_MODEL_VERSION;
 });
 
-test('aesthetic source config yields search hints for streetwear/earthy/clean_girl', () => {
+test('every style has retailers including Streetwear backups; queries include those brands', () => {
+  for (const style of ['grunge', '90s_minimalism', 'y2k', 'coquette', 'streetwear', 'earthy', 'clean_girl']) {
+    const brands = styleBrandNames(style);
+    assert.ok(brands.length >= 3, `${style} needs backup/source brands`);
+    const queries = aestheticQueries(style, { max: 20 });
+    assert.ok(queries.some(q => q.kind === 'retailer'), `${style} retailer queries`);
+    assert.ok(brands.every(name => queries.some(q => q.q.includes(name))), `${style} brands appear in Serper queries`);
+  }
+  assert.ok(styleBrandNames('streetwear').some(n => /Nike|Zara|Aritzia|Urban Outfitters/i.test(n)));
   assert.ok(aestheticQueries('streetwear').some(q => /streetwear|oversized/i.test(q.q)));
   assert.ok(aestheticQueries('earthy').some(q => /earthy|linen|olive/i.test(q.q)));
   assert.ok(aestheticQueries('clean_girl').some(q => /clean girl|neutral|athleisure/i.test(q.q)));
   assert.ok(aestheticQueries('grunge').some(q => /Minga|grunge/i.test(q.q)));
+  assert.ok(styleRetailers('streetwear').every(r => r.name));
+});
+
+test('style-filtered feed rotates style retailers (not global FEED_BRANDS)', () => {
+  process.env.FEED_BRANDS = 'Aab,Haute Hijab,Modanisa';
+  const profile = { id: 'p', preferences: prefs(), swipes: [] };
+  const coquetteBrands = styleBrandNames('coquette');
+  const queries = Array.from({ length: coquetteBrands.length }, (_, r) => feedQuery(profile, [], [], r, { style: 'coquette' }));
+  assert.deepEqual(queries.map(q => q.brand), coquetteBrands);
+  assert.ok(queries.every(q => q.query.includes('bow lace ruffle')));
+  assert.ok(queries.every(q => !/\bmodest\b/.test(q.query)));
+  delete process.env.FEED_BRANDS;
 });
 
 test('saved preferences: legacy aesthetics are dropped, seven labels kept', () => {

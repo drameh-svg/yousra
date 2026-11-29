@@ -72,17 +72,27 @@ async function advance(job,uid) {
       if(cache&&cache.expires>Date.now())next.analysisIds=cache.productIds;
       else {
         const found=await discover(next.discoveryQuery,1,{hint:coverageHint(next.preferences,next.filters.category)});
-        // When a classifier aesthetic is selected, also run config-editable source queries (still URL-hash deduped).
+        // Brand-backed aesthetic Serper: style retailers + broad queries (URL-hash deduped).
         let extras=[];
+        let styleStamp='';
         if(styleKey){
           try{
             const { discoverAestheticExtras } = await import('./aesthetic-sources.mjs');
-            const { isClassifierStyle } = await import('./taxonomy.mjs');
+            const { isClassifierStyle, classifierStyle } = await import('./taxonomy.mjs');
+            styleStamp=classifierStyle(styleKey)||'';
             if(isClassifierStyle(styleKey)) extras=await discoverAestheticExtras(styleKey,{limit:Number(process.env.AESTHETIC_EXTRA_LIMIT||12)});
           }catch(e){next.warnings=[...new Set([...(next.warnings||[]),'Aesthetic source search unavailable; using the main query only.'])];}
         }
-        const merged=[...new Map([...found,...extras].map(p=>[p.id,p])).values()];
-        for(const p of merged) {const existing=await store.get('product',p.id);await store.put('product',p.id,existing&&Date.now()-Date.parse(existing.analyzedAt||'')<analysisTtlMs()?existing:{...p,...(existing?.humanModesty?{humanModesty:existing.humanModesty}:{}),...(existing?.styleClassification?{styleClassification:existing.styleClassification,styleImageHash:existing.styleImageHash}:{})});}
+        const stamped=found.map(p=>styleStamp?{...p,aestheticQuery:p.aestheticQuery||styleStamp}:p);
+        const merged=[...new Map([...stamped,...extras].map(p=>[p.id,p])).values()];
+        for(const p of merged) {
+          const existing=await store.get('product',p.id);
+          if(existing&&Date.now()-Date.parse(existing.analyzedAt||'')<analysisTtlMs()){
+            await store.put('product',p.id,{...existing,aestheticQuery:existing.aestheticQuery||p.aestheticQuery});
+          }else{
+            await store.put('product',p.id,{...p,...(existing?.humanModesty?{humanModesty:existing.humanModesty}:{}),...(existing?.styleClassification?{styleClassification:existing.styleClassification,styleImageHash:existing.styleImageHash}:{}),aestheticQuery:p.aestheticQuery||existing?.aestheticQuery});
+          }
+        }
         next.analysisIds=merged.map(x=>x.id);
         await store.put('cache',cacheKey,{productIds:next.analysisIds,expires:Date.now()+Number(process.env.SEARCH_TTL_HOURS||6)*3600000});
       }
@@ -94,10 +104,12 @@ async function advance(job,uid) {
       const selectedStyle=!!next.filters?.style;
       const results=await Promise.allSettled(ids.map(key=>analyzeStored(key,{deferStyle:selectedStyle})));
       if(results.some(r=>r.status==='rejected')) next.warnings=[...new Set([...next.warnings,'Some products could not be analyzed and remain uncertain.'])];
-      const { classifyStyleBatch } = await import('./style-classifier.mjs');
+      // Style classify is optional enrichment. Brand-backed aesthetic sources already
+      // stamped discovery results; do not empty the feed when Modal/SigLIP is offline.
       if(selectedStyle){
-        const classified=await classifyStyleBatch(ids);
-        if(classified.unavailable) next.warnings=[...new Set([...next.warnings,'Aesthetic classifier unavailable. Style results cannot be shown until the trained model is connected.'])];
+        const { classifyStyleBatch, styleWorkerConfigured, enqueueStyleClassification } = await import('./style-classifier.mjs');
+        if(styleWorkerConfigured()) await classifyStyleBatch(ids);
+        else enqueueStyleClassification(ids);
       }
       next.processed+=ids.length;next.status=next.processed>=analysisIds.length?'complete':'pending';
     }

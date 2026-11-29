@@ -50,3 +50,4 @@ next-env.d.ts
 services/style-classifier/.venv/
 services/style-classifier/**/__pycache__/
 /tmp-style-images/
+.cache/yusra-style-onnx/

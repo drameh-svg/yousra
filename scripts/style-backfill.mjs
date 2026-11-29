@@ -5,20 +5,20 @@
  *   node --env-file-if-exists=.env scripts/style-backfill.mjs
  *   node --env-file-if-exists=.env scripts/style-backfill.mjs --force --limit 50
  *
- * Requires STYLE_WORKER_URL + STYLE_WORKER_SECRET. Does not invent a classifier.
+ * Uses Node ONNX+LR by default (STYLE_INFER_BACKEND=auto), or STYLE_WORKER_* when set.
  */
 import { store } from '../src/store.mjs';
-import { classifyAndStore, shouldClassify, styleWorkerConfigured } from '../src/style-classifier.mjs';
+import { classifyAndStore, shouldClassify, styleClassifierConfigured } from '../src/style-classifier.mjs';
 
 const args = new Set(process.argv.slice(2));
 const force = args.has('--force');
 const limitIdx = process.argv.indexOf('--limit');
 const limit = limitIdx >= 0 ? Number(process.argv[limitIdx + 1]) : 100;
 
-if (!styleWorkerConfigured()) {
+if (!styleClassifierConfigured()) {
   console.error(JSON.stringify({
     ok: false,
-    error: 'STYLE_WORKER_URL and STYLE_WORKER_SECRET required. Deliver style_classifier_and_config.joblib to the worker via STYLE_CLASSIFIER_PATH.',
+    error: 'Style classifier unset. Ship services/style-classifier/style_lr_weights.json (Node path) or set STYLE_WORKER_URL + STYLE_WORKER_SECRET. Set STYLE_INFER_BACKEND=auto|node|worker.',
   }));
   process.exit(2);
 }

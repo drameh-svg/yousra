@@ -104,11 +104,11 @@ async function advance(job,uid) {
       const selectedStyle=!!next.filters?.style;
       const results=await Promise.allSettled(ids.map(key=>analyzeStored(key,{deferStyle:selectedStyle})));
       if(results.some(r=>r.status==='rejected')) next.warnings=[...new Set([...next.warnings,'Some products could not be analyzed and remain uncertain.'])];
-      // Style selected: await trained classifier when STYLE_WORKER_* is set; otherwise
-      // brand-backed discovery stamps already allow results without Modal billing.
+      // Style selected: await trained classifier (Node ONNX+LR or STYLE_WORKER_*); otherwise
+      // brand-backed discovery stamps still allow results.
       if(selectedStyle){
-        const { classifyStyleBatch, styleWorkerConfigured, enqueueStyleClassification } = await import('./style-classifier.mjs');
-        if(styleWorkerConfigured()) await classifyStyleBatch(ids);
+        const { classifyStyleBatch, styleClassifierConfigured, enqueueStyleClassification } = await import('./style-classifier.mjs');
+        if(styleClassifierConfigured()) await classifyStyleBatch(ids);
         else enqueueStyleClassification(ids);
       }
       next.processed+=ids.length;next.status=next.processed>=analysisIds.length?'complete':'pending';
@@ -160,8 +160,8 @@ export async function handle(request, context={}) {
     assertEnvironment();csrf(request);
     const url=new URL(request.url),path=url.pathname.replace(/\/$/,''),method=request.method;
     if(path==='/api/health'&&method==='GET'){
-      const { styleWorkerConfigured, expectedModelVersion } = await import('./style-classifier.mjs');
-      return json({ok:true,authMode:config().auth,storage:config().storage,discovery:config().demo?'sample':'live',discoveryProvider:discoveryProvider(),vision:!!visionProvider(),visionProvider:visionProvider(),strictStock:strictStock(),styleWorker:styleWorkerConfigured(),styleModelVersion:expectedModelVersion(),revision:process.env.VERCEL_GIT_COMMIT_SHA?.slice(0,12)||null});
+      const { styleWorkerConfigured, styleClassifierConfigured, styleInferBackend, expectedModelVersion } = await import('./style-classifier.mjs');
+      return json({ok:true,authMode:config().auth,storage:config().storage,discovery:config().demo?'sample':'live',discoveryProvider:discoveryProvider(),vision:!!visionProvider(),visionProvider:visionProvider(),strictStock:strictStock(),styleWorker:styleWorkerConfigured(),styleClassifier:styleClassifierConfigured(),styleInferBackend:styleInferBackend(),styleModelVersion:expectedModelVersion(),revision:process.env.VERCEL_GIT_COMMIT_SHA?.slice(0,12)||null});
     }
     if(['/api/auth/google','/api/auth/callback'].includes(path))throw new HttpError(404,'Use email and password to sign in');
     if(['/api/auth/signup','/api/auth/signin'].includes(path)&&method==='POST') {

@@ -163,6 +163,15 @@ export async function classifyAndStore(productId, { force = false } = {}) {
   return store.put('product', productId, updated);
 }
 
+// Selected-style requests must wait for the model before applying the style gate.
+// Keep unselected feeds on the existing background ingestion path.
+export async function classifyStyleBatch(productIds) {
+  if (!styleWorkerConfigured()) return { products: [], unavailable: true };
+  const settled = await Promise.allSettled([...new Set(productIds)].map(id => classifyAndStore(id)));
+  const products = settled.flatMap(result => result.status === 'fulfilled' && result.value ? [result.value] : []);
+  return { products, unavailable: settled.some(result => result.status === 'rejected') || products.some(p => p.styleClassification?.status !== 'ok') };
+}
+
 export function enqueueStyleClassification(productIds, { force = false } = {}) {
   const ids = [...new Set((productIds || []).filter(Boolean))];
   if (!ids.length) return;

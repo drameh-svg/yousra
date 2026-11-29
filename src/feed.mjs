@@ -11,6 +11,7 @@ import {config,hash,id,now,HttpError} from './util.mjs';
 import {background} from './background.mjs';
 import {normalizeStyles,AESTHETIC_SEARCH} from './taxonomy.mjs';
 import {strictStock} from './stock.mjs';
+import {classifyStyleBatch,styleWorkerConfigured,shouldClassify} from './style-classifier.mjs';
 
 export const feedInteractions=lib=>Object.entries(lib.reactions).map(([productId,r])=>({...r,productId,saved:lib.collections.some(c=>!c.system&&c.productIds.includes(productId))}));
 // The catalog is read once and reused for a few seconds, instead of 3-5 full reads per feed request.
@@ -114,6 +115,13 @@ export function saveNextBatch(profile,lib,seenNow=[]){
 }
 export async function createFeed(profile,lib,filters={}){
   let items=null,source='catalog';
+  if(filters.style&&styleWorkerConfigured()&&!config().demo){
+    // Backfill a small, otherwise eligible catalog batch so a new aesthetic can
+    // show existing finds while discovery runs. Never classify on an unfiltered feed.
+    const all=await products({fresh:true});
+    const candidates=eligible(all,profile,lib,{...filters,style:''}).filter(p=>shouldClassify(p).run).slice(0,12);
+    if(candidates.length)remember((await classifyStyleBatch(candidates.map(p=>p.id))).products);
+  }
   if(!config().demo&&!hasFilters(filters)){
     const [next,starter]=await Promise.all([store.get('feed_next',profile.id,profile.id),store.get('cache',STARTER_KEY)]);
     const sameProfile=next&&(next.profileVersion??0)===(profile.version??0);
@@ -130,10 +138,10 @@ export async function createFeed(profile,lib,filters={}){
     if(items&&items.length<12)items=null;
   }
   items??=eligible(await products(),profile,lib,filters);
-  const session={id:id(),owner:profile.id,filters,productIds:items.map(x=>x.id),round:0,pending:[],processed:0,version:0,lockedAt:0,stopped:config().demo,warnings:[],createdAt:now(),source};
+  const session={id:id(),owner:profile.id,filters,productIds:items.map(x=>x.id),round:0,pending:[],processed:0,version:0,lockedAt:0,stopped:config().demo||!!filters.style&&!styleWorkerConfigured(),warnings:filters.style&&!styleWorkerConfigured()?['Aesthetic classifier unavailable. Style results cannot be shown until the trained model is connected.']:[],createdAt:now(),source};
   await store.put('feed',session.id,session,profile.id);
   // Start the first search now, so it is usually done by the time the page asks for more.
-  if(!config().demo&&process.env.FEED_PREWARM!=='false'&&items.length<24)background(warmRound(profile,lib,0,filters));
+  if(!session.stopped&&process.env.FEED_PREWARM!=='false'&&items.length<24)background(warmRound(profile,lib,0,filters));
   return {session,ranked:items};
 }
 export async function readFeed(key,uid){const s=await store.get('feed',key,uid);if(!s)throw new HttpError(404,'Feed not found');return s;}
@@ -175,6 +183,10 @@ export function warmRound(profile,lib,round,filters={}){
   })();
 }
 export async function advanceFeed(session,profile,lib){
+  if(session.filters?.style&&!styleWorkerConfigured()){
+    const next={...session,stopped:true,warnings:['Aesthetic classifier unavailable. Style results cannot be shown until the trained model is connected.']};
+    await store.put('feed',next.id,next,next.owner);return next;
+  }
   if(session.stopped||session.lockedAt&&Date.now()-session.lockedAt<120000)return session;
   const locked={...session,version:session.version+1,lockedAt:Date.now()};
   if(!await store.compareAndSwap('feed',session.id,session.owner,session.version,locked))return readFeed(session.id,session.owner);
@@ -188,7 +200,12 @@ export async function advanceFeed(session,profile,lib){
       }
     }else {
       const batch=next.pending.slice(next.processed,next.processed+analysisConcurrency());
-      remember((await Promise.allSettled(batch.map(key=>analyzeStored(key)))).filter(r=>r.status==='fulfilled'&&r.value).map(r=>r.value));
+      remember((await Promise.allSettled(batch.map(key=>analyzeStored(key,{deferStyle:!!next.filters?.style})))).filter(r=>r.status==='fulfilled'&&r.value).map(r=>r.value));
+      if(next.filters?.style){
+        const classified=await classifyStyleBatch(batch);
+        remember(classified.products);
+        if(classified.unavailable)next.warnings=['Some images could not be classified. Refresh to retry when the aesthetic classifier is available.'];
+      }
       next.processed+=batch.length;
       if(next.processed>=next.pending.length){next.pending=[];next.processed=0;}
     }

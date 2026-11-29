@@ -91,12 +91,14 @@ async function advance(job,uid) {
     } else {
       const analysisIds=next.analysisIds||next.productIds;
       const ids=analysisIds.slice(next.processed,next.processed+analysisConcurrency());
-      const results=await Promise.allSettled(ids.map(key=>analyzeStored(key)));
+      const selectedStyle=!!next.filters?.style;
+      const results=await Promise.allSettled(ids.map(key=>analyzeStored(key,{deferStyle:selectedStyle})));
       if(results.some(r=>r.status==='rejected')) next.warnings=[...new Set([...next.warnings,'Some products could not be analyzed and remain uncertain.'])];
-      // Style classify after coverage analysis (background); search continues if the worker is down.
-      const { enqueueStyleClassification, styleWorkerConfigured } = await import('./style-classifier.mjs');
-      enqueueStyleClassification(ids);
-      if(next.filters?.style&&!styleWorkerConfigured()) next.warnings=[...new Set([...next.warnings,'Aesthetic classifier offline — style-filtered results may be empty until it is back.'])];
+      const { classifyStyleBatch } = await import('./style-classifier.mjs');
+      if(selectedStyle){
+        const classified=await classifyStyleBatch(ids);
+        if(classified.unavailable) next.warnings=[...new Set([...next.warnings,'Aesthetic classifier unavailable. Style results cannot be shown until the trained model is connected.'])];
+      }
       next.processed+=ids.length;next.status=next.processed>=analysisIds.length?'complete':'pending';
     }
   } catch(e) {next.status='error';next.warnings=[...next.warnings,e instanceof HttpError?e.message:'Search could not finish. Cached results are still available.'];}

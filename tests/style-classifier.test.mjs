@@ -13,7 +13,8 @@ delete process.env.STYLE_WORKER_URL;
 delete process.env.STYLE_WORKER_SECRET;
 delete process.env.SERPER_API_KEY;
 
-const { aestheticMatch, styleMatchPolicy, shouldClassify, classifyProduct } = await import('../src/style-classifier.mjs');
+const { aestheticMatch, styleMatchPolicy, shouldClassify, classifyProduct, classifyStyleBatch } = await import('../src/style-classifier.mjs');
+const { store } = await import('../src/store.mjs');
 const { rankProducts } = await import('../src/rank.mjs');
 const { defaultPreferences } = await import('../src/preferences.mjs');
 const { discoveryCandidates } = await import('../src/discovery.mjs');
@@ -155,6 +156,32 @@ test('missing images and mocked worker failure leave non-style results; style fi
   const profile = { preferences: prefs(), swipes: [] };
   assert.equal(rankProducts([down], profile, [], [], {}).length, 1);
   assert.equal(rankProducts([down], profile, [], [], { style: 'earthy' }).length, 0);
+});
+
+test('selected-style batch persists worker predictions before ranking', async () => {
+  const oldFetch = globalThis.fetch;
+  process.env.STYLE_WORKER_URL = 'https://worker.example';
+  process.env.STYLE_WORKER_SECRET = 'test-secret';
+  try {
+    await store.put('product', 'selected-batch', garment('selected-batch', { styleClassification: undefined }));
+    globalThis.fetch = async (url) => {
+      assert.equal(url, 'https://worker.example/v1/classify');
+      return new Response(JSON.stringify({ status: 'ok', ranked: [
+        { style: 'grunge', score: 0.5, rank: 1 },
+        { style: 'y2k', score: 0.3, rank: 2 },
+        { style: 'earthy', score: 0.2, rank: 3 },
+      ] }), { status: 200, headers: { 'content-type': 'application/json' } });
+    };
+    const result = await classifyStyleBatch(['selected-batch']);
+    assert.equal(result.unavailable, false);
+    const saved = await store.get('product', 'selected-batch');
+    assert.equal(aestheticMatch(saved, 'y2k').rank, 2);
+    assert.deepEqual(rankProducts([saved], { preferences: prefs(), swipes: [] }, [], [], { style: 'y2k' }).map(p => p.id), ['selected-batch']);
+  } finally {
+    globalThis.fetch = oldFetch;
+    delete process.env.STYLE_WORKER_URL;
+    delete process.env.STYLE_WORKER_SECRET;
+  }
 });
 
 test('reclassify after model-version or image change', () => {

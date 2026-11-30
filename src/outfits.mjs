@@ -7,7 +7,7 @@ import { gemini, shrinkImage, discover } from './discovery.mjs';
 import { background } from './background.mjs';
 import { categories, modestyMatch } from './preferences.mjs';
 import { AESTHETICS, colorFamilies, productAesthetics } from './taxonomy.mjs';
-import { shareName } from './collections.mjs';
+import { shareName, personId, ensurePerson } from './collections.mjs';
 import { hash, HttpError, id as newId, now, safeUrl, text } from './util.mjs';
 
 export const OCCASIONS = ['everyday','uni & work','eid & events','wedding guest','travel','active'];
@@ -57,6 +57,7 @@ export async function createOutfit(data, account, { autoApprove = false } = {}) 
     pieces: [], detection: 'pending', status: autoApprove ? 'approved' : 'pending', likes: {}, likeCount: 0, reports: {}, createdAt: now(), version: 0 };
   await store.put('outfit_image', post.id, { id: post.id, ...image }, account.id);
   await store.put('outfit_post', post.id, post, account.id);
+  await ensurePerson(account.id, post.authorName);
   background(detectPieces(post.id, image));
   return { post: postCard(post, account, true) };
 }
@@ -112,13 +113,17 @@ export function similarProducts(piece, catalog, prefs, n = 4) {
 
 // ---------- Reading ----------
 export function postCard(post, viewer, isOwner = post.owner === viewer?.id) {
-  return { id: post.id, image: `/api/outfits/${post.id}/image`, caption: post.caption, authorName: post.authorName, styles: post.styles, occasion: post.occasion,
+  return { id: post.id, image: `/api/outfits/${post.id}/image`, caption: post.caption, authorName: post.authorName, authorId: post.owner ? personId(post.owner) : null, styles: post.styles, occasion: post.occasion,
     likeCount: post.likeCount || 0, liked: !!(viewer && post.likes?.[hash(`like:${viewer.id}`).slice(0, 16)]), pieceCount: post.pieces?.length || 0,
     status: post.status, mine: isOwner, detection: post.detection, createdAt: post.createdAt };
 }
-export async function listOutfits(viewer, { style = '', occasion = '', mine = false } = {}) {
+export const likeKey = userId => hash(`like:${userId}`).slice(0, 16);
+// owners: only these authors (the Following tab); liked: only outfits the viewer liked (Saved → Liked outfits).
+export async function listOutfits(viewer, { style = '', occasion = '', mine = false, owners = null, liked = false } = {}) {
   const all = await store.list('outfit_post', undefined, 2000);
-  return all.filter(p => (mine ? p.owner === viewer?.id : (p.status === 'approved' || p.owner === viewer?.id)) && !p.hidden)
+  const mineOnly = mine || owners || liked ? false : true;
+  return all.filter(p => (mine ? p.owner === viewer?.id : (p.status === 'approved' || (mineOnly && p.owner === viewer?.id))) && !p.hidden)
+    .filter(p => !owners || owners.has(p.owner)).filter(p => !liked || !!(viewer && p.likes?.[likeKey(viewer.id)]))
     .filter(p => !style || p.styles?.includes(style)).filter(p => !occasion || p.occasion === occasion)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 200).map(p => postCard(p, viewer));
 }

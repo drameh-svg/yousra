@@ -11,6 +11,7 @@ import {useSession} from '@/components/session-provider';
 import {ProductCard} from '@/components/product-card';
 import {STYLES,OCCASIONS} from '@/components/share-outfit';
 import type {OutfitCard} from '@/lib/outfits';
+import {FollowButton} from '@/components/follow-button';
 
 interface Piece{label:string;category:string;colors:string[];query:string;searchUrl:string;products:ApiProduct[]}
 interface Outfit extends OutfitCard{tagged:{label:string;url:string|null}[];pieces:Piece[]}
@@ -19,6 +20,8 @@ const serif:CSSProperties={fontFamily:"var(--font-serif,'Instrument Serif',Georg
 export default function OutfitPage(){
  const {id}=useParams<{id:string}>(),router=useRouter(),{user}=useSession();
  const [look,setLook]=useState<Outfit|null>(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[tick,setTick]=useState(0);
+ const [follows,setFollows]=useState<boolean|null>(null);
+ useEffect(()=>{if(!look?.authorId||look.mine||!user)return;let live=true;api<{following:boolean}>(`/people/${look.authorId}`).then(d=>{if(live)setFollows(d.following)}).catch(()=>{});return()=>{live=false};},[look?.authorId,look?.mine,user]);
  useEffect(()=>{let live=true;api<Outfit>(`/outfits/${id}`).then(d=>{if(live)setLook(d)}).catch(e=>{if(live)setError((e as Error).message)});return()=>{live=false};},[id,tick]);
  // While the AI is still reading the photo, check back every few seconds.
  useEffect(()=>{if(look?.detection!=='pending')return;const t=setTimeout(()=>setTick(x=>x+1),4000);return()=>clearTimeout(t);},[look]);
@@ -32,7 +35,8 @@ export default function OutfitPage(){
   <Link href="/explore" className="mb-5 inline-flex items-center gap-1 text-sm text-stone-500 hover:text-stone-800"><ArrowLeft size={15}/>Outfit inspo</Link>
   <div className="grid gap-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
    <div><div className="relative aspect-[3/4] w-full overflow-hidden rounded-3xl bg-stone-100"><Image src={look.image} alt={look.caption||`Outfit by ${look.authorName}`} fill unoptimized priority sizes="(max-width:768px) 100vw, 480px" className="object-cover"/></div>
-    <div className="mt-3 flex items-center justify-between"><p className="text-sm font-medium text-stone-800">{look.authorName}</p>
+    <div className="mt-3 flex items-center justify-between gap-3"><div className="flex min-w-0 items-center gap-3">{look.authorId?<Link href={`/people/${look.authorId}`} className="truncate text-sm font-medium text-stone-800 hover:underline">{look.authorName}</Link>:<p className="truncate text-sm font-medium text-stone-800">{look.authorName}</p>}
+     {look.authorId&&!look.mine&&(!user||follows!==null)?<FollowButton key={String(follows)} personId={look.authorId} following={!!follows} size="sm"/>:null}</div>
      <div className="flex items-center gap-3 text-stone-500">{look.status==='approved'?<button onClick={()=>void like()} className="flex items-center gap-1 text-sm"><Heart size={17} className={look.liked?'fill-[#C0504D] text-[#C0504D]':''}/>{look.likeCount||''}</button>:null}
       {look.mine?<button aria-label="Delete outfit" onClick={()=>void remove()}><Trash2 size={16}/></button>:<button aria-label="Report outfit" onClick={()=>void report()}><Flag size={15}/></button>}</div></div>
     {look.caption?<p className="mt-2 text-sm leading-relaxed text-stone-600">{look.caption}</p>:null}

@@ -1,27 +1,29 @@
 'use client';
-// Saved: your collections (private by default, shareable) and everyone's public collections.
+// Saved: your collections (private by default, shareable), collections you bookmarked from other shoppers,
+// outfits you liked, and everyone's public collections.
 import {useEffect,useState,type FormEvent} from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import {Bookmark,Check,Copy,Globe,Lock,Plus,Trash2} from 'lucide-react';
 import {api,type ApiProduct,type Collection} from '@/lib/api';
 import {toCard} from '@/lib/catalog';
 import {useSession} from '@/components/session-provider';
 import {ProductCard} from '@/components/product-card';
 import {fieldClass,primaryClass,secondaryClass} from '@/components/preference-form';
+import {CollectionGrid,type PublicCollection} from '@/components/collection-grid';
+import {OutfitGrid} from '@/components/outfit-grid';
+import type {OutfitCard} from '@/lib/outfits';
 
-interface PublicCollection {id:string;name:string;ownerName:string;count:number;updatedAt:string;cover:ApiProduct[]}
 const serif={fontFamily:"var(--font-serif,'Instrument Serif',Georgia,serif)",fontWeight:400} as const;
 
 export function SavedPage(){
- const [tab,setTab]=useState<'mine'|'public'>('mine');
+ const [tab,setTab]=useState<'mine'|'saved'|'liked'|'public'>('mine');
  return <main className="mx-auto max-w-6xl px-4 py-10">
   <h1 style={{...serif,fontSize:'clamp(26px,3vw,36px)',color:'#352D27'}} className="mb-1">Good finds are worth keeping.</h1>
-  <p className="mb-6 text-sm text-stone-500">Sort your saves into collections. Keep them private, or share them with everyone.</p>
-  <div role="tablist" className="mb-7 inline-flex rounded-full border border-stone-200 bg-white p-1">
-   {([['mine','My collections'],['public','Public collections']] as const).map(([id,label])=><button key={id} role="tab" aria-selected={tab===id} onClick={()=>setTab(id)} className={`rounded-full px-4 py-1.5 text-sm ${tab===id?'bg-stone-900 text-white':'text-stone-500 hover:text-stone-800'}`}>{label}</button>)}
+  <p className="mb-6 text-sm text-stone-500">Sort your saves into collections, keep other shoppers&apos; collections, and find the outfits you liked.</p>
+  <div role="tablist" className="mb-7 inline-flex max-w-full flex-wrap gap-1 rounded-3xl border border-stone-200 bg-white p-1">
+   {([['mine','My collections'],['saved','Saved collections'],['liked','Liked outfits'],['public','Public collections']] as const).map(([id,label])=><button key={id} role="tab" aria-selected={tab===id} onClick={()=>setTab(id)} className={`rounded-full px-4 py-1.5 text-sm ${tab===id?'bg-stone-900 text-white':'text-stone-500 hover:text-stone-800'}`}>{label}</button>)}
   </div>
-  {tab==='mine'?<MyCollections/>:<PublicCollections/>}
+  {tab==='mine'?<MyCollections/>:tab==='saved'?<SavedCollections/>:tab==='liked'?<LikedOutfits/>:<PublicCollections/>}
  </main>;
 }
 
@@ -75,9 +77,23 @@ export function PublicCollections(){
  if(error)return <p role="alert" className="text-sm text-red-700">{error}</p>;
  if(!list)return <p role="status" className="text-sm text-stone-400">Loading public collections…</p>;
  if(!list.length)return <p className="py-16 text-center text-sm text-stone-500">No public collections yet. Make one of yours public to be the first.</p>;
- return <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">{list.map(c=><Link key={c.id} href={`/collections/${c.id}`} className="group block rounded-2xl border border-stone-100 bg-white p-2 shadow-sm hover:shadow-md">
-  <div className="grid aspect-square grid-cols-2 gap-1 overflow-hidden rounded-xl bg-stone-100">{Array.from({length:4},(_,i)=>c.cover[i]?.image?<div key={i} className="relative"><Image src={c.cover[i].image!} alt="" fill unoptimized sizes="120px" className="object-cover"/></div>:<div key={i} className="bg-stone-100"/>)}</div>
-  <p className="mt-2 truncate px-1 text-sm font-medium text-stone-800 group-hover:underline">{c.name}</p>
-  <p className="truncate px-1 pb-1 text-[11px] text-stone-400">by {c.ownerName} · {c.count} piece{c.count===1?'':'s'}</p>
- </Link>)}</div>;
+ return <CollectionGrid list={list}/>;
+}
+
+function SavedCollections(){
+ const [list,setList]=useState<PublicCollection[]|null>(null),[error,setError]=useState('');
+ useEffect(()=>{let live=true;api<{collections:PublicCollection[]}>('/saved-collections').then(d=>{if(live)setList(d.collections)}).catch(e=>{if(live)setError(e.message)});return()=>{live=false}},[]);
+ if(error)return <p role="alert" className="text-sm text-red-700">{error}</p>;
+ if(!list)return <p role="status" className="text-sm text-stone-400">Loading saved collections…</p>;
+ if(!list.length)return <div className="py-16 text-center"><Bookmark size={32} className="mx-auto mb-3 text-stone-200"/><p className="text-sm text-stone-500">No saved collections yet.</p><p className="mt-1 text-xs text-stone-400">Tap the bookmark on another shopper&apos;s collection to keep it here. It stays hers and updates when she adds pieces.</p></div>;
+ return <CollectionGrid list={list} onUnsave={id=>setList(l=>l?.filter(c=>c.id!==id)??l)}/>;
+}
+
+function LikedOutfits(){
+ const [items,setItems]=useState<OutfitCard[]|null>(null),[error,setError]=useState('');
+ useEffect(()=>{let live=true;api<{items:OutfitCard[]}>('/outfits/liked').then(d=>{if(live)setItems(d.items)}).catch(e=>{if(live)setError(e.message)});return()=>{live=false}},[]);
+ if(error)return <p role="alert" className="text-sm text-red-700">{error}</p>;
+ if(!items)return <p role="status" className="text-sm text-stone-400">Loading liked outfits…</p>;
+ if(!items.length)return <div className="py-16 text-center"><p className="text-sm text-stone-500">No liked outfits yet.</p><Link href="/explore" className={primaryClass+' mt-5 inline-block'}>Browse Explore</Link></div>;
+ return <OutfitGrid items={items} setItems={f=>setItems(c=>c?f(c):c)} onError={setError}/>;
 }

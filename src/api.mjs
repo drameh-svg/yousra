@@ -12,8 +12,9 @@ import { SURVEY,submitReview,summarize,reviewsCsv,isAdmin } from './reviews.mjs'
 import { background } from './background.mjs';
 import { productAesthetics } from './taxonomy.mjs';
 import { brandPreviews,parseBrands } from './brands.mjs';
-import { syncPublic,unpublish,listPublic,getPublic,shareName } from './collections.mjs';
+import { syncPublic,unpublish,listPublic,getPublic,shareName,personId } from './collections.mjs';
 import { deleteAccount } from './account.mjs';
+import { personView,follow,followingList,followingFeed,saveCollection,savedCollections,markSaved } from './social.mjs';
 import { quizItems,scoreQuiz,saveQuiz,validateAnswers,knownLevel,YES_REASONS,NO_REASONS } from './modesty-quiz.mjs';
 import { labelingItems,submitLabels,labelsJsonl,labelsCsv,labelAgreement } from './labels.mjs';
 import { createOutfit,listOutfits,getOutfit,outfitImage,likeOutfit,reportOutfit,deleteOutfit,moderateOutfit,moderationQueue,uploadBody,OCCASIONS } from './outfits.mjs';
@@ -137,7 +138,7 @@ export async function handle(request, context={}) {
       return await submitReview(await body(request),{userAccount:account,ip:clientIp(request,context),userAgent:request.headers.get('user-agent')});
     }
     // Community outfits: approved posts are public; signed-in viewers also see their own pending posts.
-    const outfit=path.match(/^\/api\/outfits\/([\w-]+)(?:\/(image|like|report))?$/);
+    const outfit=['/api/outfits/following','/api/outfits/liked'].includes(path)?null:path.match(/^\/api\/outfits\/([\w-]+)(?:\/(image|like|report))?$/);
     if(path==='/api/outfits'&&method==='GET'){
       const viewer=await user(request).catch(()=>null);
       return json({items:await listOutfits(viewer,{style:url.searchParams.get('style')||'',occasion:url.searchParams.get('occasion')||'',mine:url.searchParams.get('mine')==='1'}),occasions:OCCASIONS});
@@ -148,7 +149,16 @@ export async function handle(request, context={}) {
       const look=await getOutfit(outfit[1],viewer,{admin:isAdmin(viewer),catalog:await catalog(),prefs:prof?.onboarded?prof.preferences:null});
       return json({...look,pieces:look.pieces.map(p=>({...p,products:p.products.map(publicProduct)}))});
     }
+    const person=path.match(/^\/api\/people\/([\w-]+)(\/follow)?$/);
+    if(person&&!person[2]&&method==='GET'){
+      const viewer=await user(request).catch(()=>null),view=await personView(person[1],viewer,new Map((await catalog()).map(x=>[x.id,x])));
+      return json({...view,collections:view.collections.map(c=>({...c,cover:c.cover.map(publicProduct)}))});
+    }
     const u=await user(request);
+    if(person&&person[2]&&method==='POST')return json(await follow(person[1],u,(await body(request)).follow!==false));
+    if(path==='/api/following'&&method==='GET')return json({people:await followingList(u)});
+    if(path==='/api/outfits/following'&&method==='GET'){const feed=await followingFeed(u,new Map((await catalog()).map(x=>[x.id,x])));return json({...feed,collections:feed.collections.map(c=>({...c,cover:c.cover.map(publicProduct)}))});}
+    if(path==='/api/outfits/liked'&&method==='GET')return json({items:await listOutfits(u,{liked:true})});
     if(path==='/api/outfits'&&method==='POST')return json(await createOutfit(await uploadBody(request),u,{autoApprove:isAdmin(u)}),201);
     if(outfit&&outfit[2]==='like'&&method==='POST')return json(await likeOutfit(outfit[1],u,(await body(request)).like!==false));
     if(outfit&&outfit[2]==='report'&&method==='POST')return json(await reportOutfit(outfit[1],u,(await body(request)).reason));
@@ -225,9 +235,11 @@ export async function handle(request, context={}) {
       for(const a of answers){const item=await product(a.productId);const level=item&&knownLevel(item);if(level)levels.set(a.productId,level);}
       const result=scoreQuiz(answers,levels);background(saveQuiz(u.id,answers,result));return json(result);
     }
-    if(path==='/api/public-collections'&&method==='GET'){const byId=new Map((await catalog()).map(x=>[x.id,x]));return json({collections:(await listPublic(byId)).map(c=>({...c,cover:c.cover.map(publicProduct)}))});}
-    const shared=path.match(/^\/api\/public-collections\/([\w-]+)$/);
-    if(shared&&method==='GET'){const byId=new Map((await catalog()).map(x=>[x.id,x]));const view=await getPublic(shared[1],byId);return json({...view,items:view.items.map(publicProduct)});}
+    if(path==='/api/public-collections'&&method==='GET'){const byId=new Map((await catalog()).map(x=>[x.id,x]));return json({collections:(await markSaved(u,await listPublic(byId))).map(c=>({...c,cover:c.cover.map(publicProduct)}))});}
+    if(path==='/api/saved-collections'&&method==='GET'){const byId=new Map((await catalog()).map(x=>[x.id,x]));return json({collections:(await savedCollections(u,byId)).map(c=>({...c,cover:c.cover.map(publicProduct)}))});}
+    const shared=path.match(/^\/api\/public-collections\/([\w-]+)(\/save)?$/);
+    if(shared&&shared[2]&&method==='POST')return json(await saveCollection(shared[1],u,(await body(request)).save!==false));
+    if(shared&&!shared[2]&&method==='GET'){const byId=new Map((await catalog()).map(x=>[x.id,x]));const view=await getPublic(shared[1],byId);const [mark]=await markSaved(u,[view.collection]);return json({...view,collection:{...view.collection,saved:mark.saved,mine:view.collection.ownerId===personId(u.id)},items:view.items.map(publicProduct)});}
     if(path==='/api/brand-previews'&&method==='GET'){
       const previews=brandPreviews(parseBrands(url.searchParams.get('brands')),await catalog(),p,interactions(lib),Math.max(1,Math.min(8,Number(url.searchParams.get('n'))||4)));
       return json({brands:Object.fromEntries(Object.entries(previews).map(([d,v])=>[d,{items:v.items.map(publicProduct),total:v.total}]))});

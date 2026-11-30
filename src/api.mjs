@@ -27,7 +27,18 @@ import { body,config,hash,host,HttpError,id,json,now,safeUrl,text } from './util
 
 const libraryInitial = () => ({collections:[{id:'likes',name:'Likes',productIds:[],system:true}],reactions:{}});
 async function library(uid) {await store.create('library',uid,{...libraryInitial(),version:0},uid);return await store.get('library',uid,uid);}
-async function profile(uid) {await store.create('profile',uid,{id:uid,preferences:defaultPreferences(),swipes:[],onboarded:false,createdAt:now(),version:0},uid);return await store.get('profile',uid,uid);}
+async function profile(uid) {
+  await store.create('profile',uid,{id:uid,preferences:defaultPreferences(),swipes:[],onboarded:false,createdAt:now(),version:0},uid);
+  const p=await store.get('profile',uid,uid);
+  if(!p?.preferences)return p;
+  // Strip legacy aesthetic ids from saved prefs (no remapping).
+  const { sanitizeStyles } = await import('./style-preferences.mjs');
+  const { styles, dropped } = sanitizeStyles(p.preferences.styles||[]);
+  if(!dropped.length)return p;
+  const next={...p,preferences:{...p.preferences,styles}};
+  await store.put('profile',uid,next,uid);
+  return next;
+}
 async function catalog() {const real=await store.list('product');return [...real,...curatedProducts,...(config().demo?sampleProducts:[])];}
 function interactions(lib) {return Object.entries(lib.reactions).map(([productId,r])=>({...r,productId,saved:lib.collections.some(c=>!c.system&&c.productIds.includes(productId))}));}
 function shopUrl(p) {
@@ -38,8 +49,8 @@ function shopUrl(p) {
 }
 function publicProduct(p) {
   const shop=shopUrl(p);
-  // Cards show the six current aesthetics, whatever names the product was tagged with when it was analysed.
-  return {...p,styles:productAesthetics(p),price:Number.isFinite(p.price)&&p.price>0&&p.currency?p.price:null,originalImage:p.image,image:p.image&&!p.demo?`/api/products/${p.id}/image`:p.image,fullImage:p.image&&!p.demo?`/api/products/${p.id}/image?full=1`:p.image,images:p.demo?p.images:(p.images||[]).map((_,i)=>`/api/products/${p.id}/image?index=${i}`),affiliate:shop.affiliate,shopPath:`/api/products/${p.id}/outbound`,sourceUrl:p.url,shopAvailable:isProductUrl(p.url)&&p.productPage!==false};
+  // Cards prefer SigLIP ranked styles when classified; otherwise soft tags (never used as the style gate).
+  return {...p,styles:productAesthetics(p),styleClassification:p.styleClassification||null,price:Number.isFinite(p.price)&&p.price>0&&p.currency?p.price:null,originalImage:p.image,image:p.image&&!p.demo?`/api/products/${p.id}/image`:p.image,fullImage:p.image&&!p.demo?`/api/products/${p.id}/image?full=1`:p.image,images:p.demo?p.images:(p.images||[]).map((_,i)=>`/api/products/${p.id}/image?index=${i}`),affiliate:shop.affiliate,shopPath:`/api/products/${p.id}/outbound`,sourceUrl:p.url,shopAvailable:isProductUrl(p.url)&&p.productPage!==false};
 }
 function pages(items,url) {const offset=Math.max(0,Number(url.searchParams.get('offset'))||0),limit=Math.max(1,Math.min(48,Number(url.searchParams.get('limit'))||24));return {items:items.slice(offset,offset+limit).map(publicProduct),total:items.length,nextOffset:offset+limit<items.length?offset+limit:null};}
 async function product(key) {return await store.get('product',key)||curatedProducts.find(x=>x.id===key)||(config().demo?sampleProducts.find(x=>x.id===key):null);}
@@ -56,20 +67,41 @@ async function advance(job,uid) {
   let next={...locked,version:locked.version+1};
   try {
     if(next.phase==='discovery') {
-      const cacheKey=hash(`images-v2:${discoveryProvider()}:`+next.discoveryQuery.toLowerCase());
+      const styleKey=next.filters?.style||'';
+      const cacheKey=hash(`images-v2:${discoveryProvider()}:${styleKey}:`+next.discoveryQuery.toLowerCase());
       const cache=await store.get('cache',cacheKey);
       if(cache&&cache.expires>Date.now())next.analysisIds=cache.productIds;
       else {
         const found=await discover(next.discoveryQuery,1,{hint:coverageHint(next.preferences,next.filters.category)});
-        for(const p of found) {const existing=await store.get('product',p.id);await store.put('product',p.id,existing&&Date.now()-Date.parse(existing.analyzedAt||'')<analysisTtlMs()?existing:{...p,...(existing?.humanModesty?{humanModesty:existing.humanModesty}:{})});}
-        next.analysisIds=found.map(x=>x.id);
+        // Brand-backed aesthetic Serper: style retailers + broad queries (URL-hash deduped).
+        let extras=[];
+        let styleStamp='';
+        if(styleKey){
+          try{
+            const { discoverAestheticExtras } = await import('./aesthetic-sources.mjs');
+            const { isClassifierStyle, classifierStyle } = await import('./taxonomy.mjs');
+            styleStamp=classifierStyle(styleKey)||'';
+            if(isClassifierStyle(styleKey)) extras=await discoverAestheticExtras(styleKey,{limit:Number(process.env.AESTHETIC_EXTRA_LIMIT||12)});
+          }catch(e){next.warnings=[...new Set([...(next.warnings||[]),'Aesthetic source search unavailable; using the main query only.'])];}
+        }
+        const stamped=found.map(p=>styleStamp?{...p,aestheticQuery:p.aestheticQuery||styleStamp}:p);
+        const merged=[...new Map([...stamped,...extras].map(p=>[p.id,p])).values()];
+        for(const p of merged) {
+          const existing=await store.get('product',p.id);
+          if(existing&&Date.now()-Date.parse(existing.analyzedAt||'')<analysisTtlMs()){
+            await store.put('product',p.id,{...existing,aestheticQuery:existing.aestheticQuery||p.aestheticQuery});
+          }else{
+            await store.put('product',p.id,{...p,...(existing?.humanModesty?{humanModesty:existing.humanModesty}:{}),...(existing?.styleClassification?{styleClassification:existing.styleClassification,styleImageHash:existing.styleImageHash}:{}),aestheticQuery:p.aestheticQuery||existing?.aestheticQuery});
+          }
+        }
+        next.analysisIds=merged.map(x=>x.id);
         await store.put('cache',cacheKey,{productIds:next.analysisIds,expires:Date.now()+Number(process.env.SEARCH_TTL_HOURS||6)*3600000});
       }
       next.productIds=[...new Set([...next.productIds,...next.analysisIds])];
     }
     // Results show now; photo checks finish in the background and the page refreshes the ranking twice.
     const analysisIds=next.analysisIds||next.productIds;
-    if(analysisIds.length){background(analyzeAll(analysisIds));next.analyzingUntil=Date.now()+30000;}
+    if(analysisIds.length){background(analyzeAll(analysisIds,{style:!!next.filters?.style}));next.analyzingUntil=Date.now()+30000;}
     next.phase='analysis';next.processed=analysisIds.length;next.status='complete';
   } catch(e) {next.status='error';next.warnings=[...next.warnings,e instanceof HttpError?e.message:'Search could not finish. Cached results are still available.'];}
   next.lockedAt=0;
@@ -117,7 +149,10 @@ export async function handle(request, context={}) {
   try {
     assertEnvironment();csrf(request);
     const url=new URL(request.url),path=url.pathname.replace(/\/$/,''),method=request.method;
-    if(path==='/api/health'&&method==='GET')return json({ok:true,authMode:config().auth,storage:config().storage,discovery:config().demo?'sample':'live',discoveryProvider:discoveryProvider(),vision:!!visionProvider(),visionProvider:visionProvider(),strictStock:strictStock(),revision:process.env.VERCEL_GIT_COMMIT_SHA?.slice(0,12)||null});
+    if(path==='/api/health'&&method==='GET'){
+      const { styleWorkerConfigured, expectedModelVersion } = await import('./style-classifier.mjs');
+      return json({ok:true,authMode:config().auth,storage:config().storage,discovery:config().demo?'sample':'live',discoveryProvider:discoveryProvider(),vision:!!visionProvider(),visionProvider:visionProvider(),strictStock:strictStock(),styleWorker:styleWorkerConfigured(),styleModelVersion:expectedModelVersion(),revision:process.env.VERCEL_GIT_COMMIT_SHA?.slice(0,12)||null});
+    }
     if(['/api/auth/google','/api/auth/callback'].includes(path))throw new HttpError(404,'Use email and password to sign in');
     if(['/api/auth/signup','/api/auth/signin'].includes(path)&&method==='POST') {
       const ip=clientIp(request,context);
@@ -208,6 +243,19 @@ export async function handle(request, context={}) {
     }
     if(path==='/api/labeling/items'&&method==='GET')return json(await labelingItems(u.id,url.searchParams.get('count')));
     if(path==='/api/labeling'&&method==='POST')return json(await submitLabels(await body(request),u),201);
+    // Aesthetic classifier review on real catalog images (/admin/style-review).
+    if(path.startsWith('/api/admin/style-review')){
+      if(!isAdmin(u))throw new HttpError(403,'Admin access required. Add your account email to ADMIN_EMAILS.');
+      const { styleReviewQueue, submitStyleLabel, styleLabelSummary } = await import('./style-review.mjs');
+      const { classifyAndStore } = await import('./style-classifier.mjs');
+      if(path==='/api/admin/style-review/items'&&method==='GET')return json(await styleReviewQueue({limit:url.searchParams.get('count')}));
+      if(path==='/api/admin/style-review/labels'&&method==='POST')return json(await submitStyleLabel(await body(request),u),201);
+      if(path==='/api/admin/style-review/stats'&&method==='GET')return json(styleLabelSummary(await store.list('style_label',undefined,20000)));
+      if(path==='/api/admin/style-review/reclassify'&&method==='POST'){
+        const data=await body(request),pid=text(data.productId,80);if(!pid)throw new HttpError(400,'productId required');
+        return json(await classifyAndStore(pid,{force:!!data.force}));
+      }
+    }
     // Team labeling queue (/admin/label): attribute-by-attribute checks of the AI, admins only.
     if(path.startsWith('/api/admin/label-queue')){
       if(!isAdmin(u))throw new HttpError(403,'Admin access required. Add your account email to ADMIN_EMAILS.');
@@ -277,7 +325,7 @@ export async function handle(request, context={}) {
     }
     if(path==='/api/search/suggestions'&&method==='GET') {
       const recent=[...new Set((await store.list('search',u.id,30)).map(x=>x.query))].slice(0,6);
-      return json({recent,suggested:[`${p.preferences.styles[0]||'casual'} maxi dress`,'wide-leg trousers','long sleeve blouse'],trending:[],note:'Trending stays empty until there is enough real search activity.'});
+      return json({recent,suggested:[`${p.preferences.styles[0]||'clean_girl'} maxi dress`,'wide-leg trousers','long sleeve blouse'],trending:[],note:'Trending stays empty until there is enough real search activity.'});
     }
     if(path==='/api/collections'&&method==='GET')return json({collections:lib.collections});
     if(path==='/api/collections'&&method==='POST') {

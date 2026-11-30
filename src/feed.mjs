@@ -9,8 +9,10 @@ import {rankProducts,preferenceWeights} from './rank.mjs';
 import {onboarding,sampleProducts} from './seed.mjs';
 import {config,hash,id,now,HttpError} from './util.mjs';
 import {background} from './background.mjs';
-import {normalizeStyles,AESTHETIC_SEARCH} from './taxonomy.mjs';
+import {normalizeStyles,classifierStyle,isClassifierStyle} from './taxonomy.mjs';
 import {strictStock} from './stock.mjs';
+import {classifyStyleBatch,styleWorkerConfigured,shouldClassify,enqueueStyleClassification} from './style-classifier.mjs';
+import {styleBrandNames,discoverAestheticExtras} from './aesthetic-sources.mjs';
 
 export const feedInteractions=lib=>Object.entries(lib.reactions).map(([productId,r])=>({...r,productId,saved:lib.collections.some(c=>!c.system&&c.productIds.includes(productId))}));
 // The catalog is read once and reused for a few seconds, instead of 3-5 full reads per feed request.
@@ -30,11 +32,18 @@ export function feedQuery(profile,interactions,all,round,filters={}) {
   const best=(prefix,fallback)=>Object.entries(weights).filter(([k,v])=>k.startsWith(prefix)&&v>0).sort((a,b)=>b[1]-a[1]).map(([k])=>k.slice(prefix.length))[0]||fallback;
   const cats=['dress','top','skirt','outerwear',...(prefs.pantsAllowed?['pants']:[])];
   const candidate=best('category:','dress'),favored=cats.includes(candidate)?candidate:'dress';const ordered=[favored,...cats.filter(c=>c!==favored)];
-  // Shift the category after each pass over the brands, so every brand gets every category (not Uniqlo = dresses forever).
-  const nb=Math.max(1,[...new Set([...(prefs.preferredBrands||[]),...feedBrands()].map(b=>b.trim()).filter(Boolean))].length);
-  const category=filters.category||ordered[(round%nb+Math.floor(round/nb))%ordered.length],rule=prefs.rules[category==='abaya'?'dress':category]||{};
   const style=filters.style||best('style:',normalizeStyles(prefs.styles)[0]||'');
-  const brands=[...new Set([...(prefs.preferredBrands||[]),...feedBrands()].map(b=>b.trim()).filter(Boolean))];
+  // Style filter: rotate that aesthetic's retailers (brand-backed Serper, mirrors modesty FEED_BRANDS).
+  // Otherwise: shopper favourites then global feed brands.
+  const styleBrands=filters.style?styleBrandNames(filters.style):[];
+  const brands=[...new Set([
+    ...(filters.style?styleBrands:[]),
+    ...(filters.style?[]:prefs.preferredBrands||[]),
+    ...(filters.style?[]:feedBrands()),
+  ].map(b=>String(b||'').trim()).filter(Boolean))];
+  // Shift the category after each pass over the brands, so every brand gets every category (not Uniqlo = dresses forever).
+  const nb=Math.max(1,brands.length||1);
+  const category=filters.category||ordered[(round%nb+Math.floor(round/nb))%ordered.length],rule=prefs.rules[category==='abaya'?'dress':category]||{};
   // A different brand each round keeps results from collapsing onto the same few big retailers.
   const brand=filters.brand?'':brands.length?brands[round%brands.length]:'';
   const color=round%3===0?(filters.color||best('color:',prefs.colors[0]||'')):(filters.color||'');
@@ -114,6 +123,13 @@ export function saveNextBatch(profile,lib,seenNow=[]){
 }
 export async function createFeed(profile,lib,filters={}){
   let items=null,source='catalog';
+  // When the trained worker is configured, await classify before ranking (same as before).
+  // Brand-backed Serper still fills the feed when Modal/worker is unset — no hard stop.
+  if(filters.style&&styleWorkerConfigured()&&!config().demo){
+    const all=await products({fresh:true});
+    const candidates=eligible(all,profile,lib,{...filters,style:''}).filter(p=>shouldClassify(p).run).slice(0,12);
+    if(candidates.length)remember((await classifyStyleBatch(candidates.map(p=>p.id))).products);
+  }
   if(!config().demo&&!hasFilters(filters)){
     const [next,starter]=await Promise.all([store.get('feed_next',profile.id,profile.id),store.get('cache',STARTER_KEY)]);
     const sameProfile=next&&(next.profileVersion??0)===(profile.version??0);
@@ -133,7 +149,7 @@ export async function createFeed(profile,lib,filters={}){
   const session={id:id(),owner:profile.id,filters,productIds:items.map(x=>x.id),round:0,pending:[],processed:0,version:0,lockedAt:0,stopped:config().demo,warnings:[],createdAt:now(),source};
   await store.put('feed',session.id,session,profile.id);
   // Start the first search now, so it is usually done by the time the page asks for more.
-  if(!config().demo&&process.env.FEED_PREWARM!=='false'&&items.length<24)background(warmRound(profile,lib,0,filters));
+  if(!session.stopped&&process.env.FEED_PREWARM!=='false'&&items.length<24)background(warmRound(profile,lib,0,filters));
   return {session,ranked:items};
 }
 export async function readFeed(key,uid){const s=await store.get('feed',key,uid);if(!s)throw new HttpError(404,'Feed not found');return s;}
@@ -159,15 +175,33 @@ const rounds=new Map();
 export function warmRound(profile,lib,round,filters={}){
   return (async()=>{
     const all=await products();const {query,page,site}=feedQuery(profile,feedInteractions(lib),all,round,filters);
-    const cacheKey=hash(`images-v2:${discoveryProvider()}:${site||''}:${query.toLowerCase()}:${page}`);
+    const styleKey=classifierStyle(filters.style||'')||'';
+    const cacheKey=hash(`images-v2:${discoveryProvider()}:${styleKey}:${site||''}:${query.toLowerCase()}:${page}`);
     if(rounds.has(cacheKey))return rounds.get(cacheKey);
     const job=(async()=>{
       const cache=await store.get('cache',cacheKey);
       if(cache&&cache.expires>Date.now())return cache.productIds;
       const found=await discover(query,page,{hint:coverageSummary(profile.preferences,filters.category),site});
-      const saved=await Promise.all(found.map(async p=>{const old=await store.get('product',p.id);return store.put('product',p.id,old?{...p,...old,image:old.image||p.image,images:old.images?.length?old.images:p.images,thumbnail:old.thumbnail||p.thumbnail}:p);}));
+      // Style-filtered feeds also pull config-editable aesthetic source queries (brand list + broad).
+      let extras=[];
+      if(styleKey&&isClassifierStyle(styleKey)&&round%2===0){
+        try{extras=await discoverAestheticExtras(styleKey,{page,limit:Number(process.env.AESTHETIC_EXTRA_LIMIT||12)});}catch{/* Serper optional */}
+      }
+      const stamped=found.map(p=>styleKey?{...p,aestheticQuery:p.aestheticQuery||styleKey}:p);
+      const merged=[...new Map([...stamped,...extras].map(p=>[p.id,p])).values()];
+      const saved=await Promise.all(merged.map(async p=>{
+        const old=await store.get('product',p.id);
+        const next=old?{
+          ...p,...old,
+          image:old.image||p.image,
+          images:old.images?.length?old.images:p.images,
+          thumbnail:old.thumbnail||p.thumbnail,
+          aestheticQuery:old.aestheticQuery||p.aestheticQuery,
+        }:p;
+        return store.put('product',p.id,next);
+      }));
       remember(saved);
-      const productIds=found.map(p=>p.id);
+      const productIds=merged.map(p=>p.id);
       await store.put('cache',cacheKey,{productIds,expires:Date.now()+Number(process.env.SEARCH_TTL_HOURS||6)*3600000});
       return productIds;
     })().finally(()=>setTimeout(()=>rounds.delete(cacheKey),5000));
@@ -176,9 +210,16 @@ export function warmRound(profile,lib,round,filters={}){
 }
 // Photo checks run after the response: new pieces show at once (judged from their listing text), and the
 // photo analysis re-ranks or removes them on the next load. Shared by the feed and search.
-export async function analyzeAll(ids){
+// style: a style filter is on, so the coverage check skips its own style guess and the trained style classifier
+// labels the pieces instead (awaited when STYLE_WORKER_* is set, otherwise queued).
+export async function analyzeAll(ids,{style=false}={}){
   const todo=[...new Set(ids)],n=analysisConcurrency();
-  for(let i=0;i<todo.length;i+=n)remember((await Promise.allSettled(todo.slice(i,i+n).map(key=>analyzeStored(key)))).filter(r=>r.status==='fulfilled'&&r.value).map(r=>r.value));
+  for(let i=0;i<todo.length;i+=n){
+    const batch=todo.slice(i,i+n);
+    remember((await Promise.allSettled(batch.map(key=>analyzeStored(key,{deferStyle:style})))).filter(r=>r.status==='fulfilled'&&r.value).map(r=>r.value));
+    if(style&&styleWorkerConfigured())remember((await classifyStyleBatch(batch)).products);
+    else if(style)enqueueStyleClassification(batch);
+  }
 }
 const roundsPerLoad=()=>Math.max(1,Math.min(3,Number(process.env.FEED_ROUNDS_PER_LOAD||2)));
 export async function advanceFeed(session,profile,lib){
@@ -196,7 +237,7 @@ export async function advanceFeed(session,profile,lib){
       const found=results.flatMap(r=>r.status==='fulfilled'?r.value:[]);
       const leftover=(next.pending||[]).slice(next.processed||0);
       next.round+=rounds.length;next.pending=[];next.processed=0;
-      background(analyzeAll([...leftover,...found]));
+      background(analyzeAll([...leftover,...found],{style:!!next.filters?.style}));
       // Search the following rounds now too, so the next "find more" is answered from cache.
       if(process.env.FEED_PREWARM!=='false')for(let k=0;k<roundsPerLoad()&&next.round+k<40;k++)background(warmRound(profile,lib,next.round+k,next.filters));
     }

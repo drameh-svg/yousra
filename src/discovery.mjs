@@ -198,7 +198,8 @@ export function visionProvider() {
 // Re-analysis only refreshes retailer facts (price, stock); it does not spend another vision call.
 // v3: six-aesthetic prompt (Nov 18). v4: rules from the team's labels, focus box, party flag (Nov 24). v5: neckline judged as buttoned; Gemini retries. v6: split sleeves and lace-up fronts are not slits/cut-outs. Bumping re-runs vision once per product when it is next analysed.
 // v7: temporary SigLIP-only aesthetic gate (soft styles). v8: Gemini owns aesthetic filtering again, guided by labeled exemplar images + style descriptions.
-export const VISION_VERSION='v8';
+// v9: refined clean_girl/coquette (no dark colors), earthy (70s/paisley/crochet/tiered), y2k (late-90s/early-2000s cues).
+export const VISION_VERSION='v9';
 export const visionKey=(image,title)=>`vision-${VISION_VERSION}:${hash(`${image}|${String(title||'').toLowerCase()}`)}`;
 export const analysisTtlMs=()=>Number(process.env.ANALYSIS_TTL_HOURS||168)*3600000;
 export const analysisConcurrency=()=>Math.max(1,Math.min(10,Number(process.env.ANALYSIS_CONCURRENCY||5)));
@@ -241,6 +242,7 @@ SHOPPER AESTHETICS (styles) — these ARE used to filter the shopper's feed. Lis
 Definitions:
 ${styleGuideText()}
 Match the garment's overall look to those definitions and to the labeled example photos when present — not the retailer name.
+Hard style rules: never put clean_girl or coquette on dark-colored garments (black, charcoal, espresso, deep navy, deep brown). Coquette needs romantic materials (lace, floral, fluffy/soft textures) when those details are visible. Earthy prefers greens, browns, turquoise, orange, 70s/paisley, crochet/knit, and flowy tiered skirts. Y2K is bold late-90s/early-2000s energy (baggy jeans, baby tees, zip-up hoodies, graphic tees, jorts, racing jackets, chrome/star details, low-rise shapes, maxi denim skirts) — not generic modern basics.
 
 ATTRIBUTE RULES (these match how our team labels):
 - sleeves (tops, dresses, outerwear): sleeveless = no sleeves or only straps; short = ends above the elbow (cap, flutter, t-shirt); elbow = ends at the elbow or between elbow and wrist (3/4); long = reaches the wrist or close to it. Skirts and pants: unknown.
@@ -267,9 +269,13 @@ EXAMPLES FROM OUR LABELS:
 
 OCCASION: everyday | work | formal | party | lounge | sport. party = cocktail, club, prom, homecoming, going-out, night-out or bridesmaid styles.
 REVEALING: true when the sale garment itself shows a lot of skin: strapless, spaghetti straps, one-shoulder, backless or low back, plunging neckline, bodycon mini, cut-outs, thigh-high slit, or see-through fabric. Never count styling pieces.
-FOCUS BOX: the sale garment's box in the FIRST photo as [ymin, xmin, ymax, xmax], integers from 0 to 1000, tight around that garment only (a skirt: waistband to hem, not the top worn with it; trousers: waistband to hem). null when the photo already shows only the garment (flat lay or close crop).
+FOCUS BOX (required for photo cropping): the sale garment's box in the FIRST photo as [ymin, xmin, ymax, xmax], integers from 0 to 1000, tight around that garment only. We crop the catalog image to this box so shoppers see the modest sale piece, not styling clothes worn with it.
+- Pants or trousers sold alone but photographed with a crop top, tank, or other revealing top: box the pants only (waistband to hem) — never include the immodest top.
+- Skirt sold alone with a bra top or crop top: box the skirt only (waistband to hem).
+- Cardigan or jacket over a slip dress when the cardigan/jacket is the sale item: box that outer layer.
+- null only when the photo already shows only the garment (flat lay or close crop).
 
-Return only JSON: {itemIsClothing:boolean (false for shoes, accessories or non-products), category: dress|skirt|top|pants|outerwear|unknown, colors:string[], styles:string[] (from the seven aesthetic ids above, strongest first, or [] if none fit), attributes:{sleeves:sleeveless|short|elbow|long|unknown, neckline:open|medium|high|unknown, length:mini|knee|midi|maxi|unknown, fit:fitted|regular|loose|wide|unknown, transparency:opaque|sheer|unknown, slits:none|present|unknown, cutouts:none|present|unknown}, evidence:{each attribute:{confidence:number 0..1, reason:string}}, occasion:string, revealing:boolean, focusBox:[ymin,xmin,ymax,xmax]|null, confidence:number 0..1}. Do not output retailer, size, price, shipping or URLs.
+Return only JSON: {itemIsClothing:boolean (false for shoes, accessories or non-products), category: dress|skirt|top|pants|outerwear|unknown, colors:string[], styles:string[] (from the seven aesthetic ids above, strongest first, or [] if none fit), attributes:{sleeves:sleeveless|short|elbow|long|unknown, neckline:open|medium|high|unknown, length:mini|knee|midi|maxi|unknown, fit:fitted|regular|loose|wide|unknown, transparency:opaque|sheer|unknown, slits:none|present|unknown, cutouts:none|present|unknown}, evidence:{each attribute:{confidence:number 0..1, reason:string}}, occasion:string, revealing:boolean, focusBox:[ymin,xmin,ymax,xmax]|null, confidence:number 0..1}. Do not output retailer, size, price, shipping or URLs. Always include focusBox when the sale garment shares the frame with other styled pieces.
 TITLE: ${p.title}
 DESCRIPTION: ${p.description}`;
 }

@@ -54,7 +54,7 @@ test('feed searches rotate through FEED_BRANDS and use aesthetic wording',()=>{
  const p=profile({styles:['coquette']});
  const queries=Array.from({length:8},(_,r)=>feedQuery(p,[],[],r));
  assert.deepEqual(queries.slice(0,4).map(q=>q.brand),['Aab','Haute Hijab','Modanisa','Lulus']);
- assert.ok(queries.every(q=>q.query.includes('bow lace ruffle')));
+  assert.ok(queries.every(q=>q.query.includes('lace floral soft pink')));
  assert.ok(queries.every(q=>!/\bmodest\b/.test(q.query)),'no "modest" in brand searches');
  assert.ok(queries.every(q=>q.query.split(' ').length<=9),'short queries');
  assert.equal(new Set(queries.map(q=>`${q.query}|${q.page}`)).size,8,'no repeated search');

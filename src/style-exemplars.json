@@ -11,12 +11,12 @@
   ],
   "descriptions": {
     "90s_minimalism": "A 1990s minimalist chic outfit with clean-cut understated clothing, a simple sweater or long-sleeve top, a plain midi or maxi skirt, denim skirt, belt, boots, or leather jacket.",
-    "clean_girl": "A clean girl outfit with simple solid-color basics, a plain top, matching set, sweatshirt, sweatpants, workout jacket, or understated athleisure with minimal decoration.",
-    "coquette": "A coquette fashion outfit with romantic feminine details such as bows, lace, ruffles, delicate floral patterns, soft pink and white, or dolly-inspired clothing.",
-    "earthy": "An earthy bohemian fashion outfit with brown, olive green, rust or turquoise colors, crochet or textured fabric, flowing layers, a relaxed skirt, or organic and whimsical details.",
+    "clean_girl": "A clean girl outfit with simple solid-color basics, a plain top, matching set, sweatshirt, sweatpants, workout jacket, or understated athleisure with minimal decoration. Prefer light and soft neutrals (white, cream, beige, soft grey, blush, light taupe). Do NOT label dark colors (black, charcoal, espresso, navy, deep brown) as clean_girl.",
+    "coquette": "A coquette fashion outfit with romantic feminine details: lace, floral patterns, fluffy or soft fuzzy materials, bows, ruffles, delicate textures, soft pinks and whites, or dolly-inspired clothing. Prefer light, soft colors. Do NOT label dark colors (black, charcoal, deep navy, espresso) as coquette.",
+    "earthy": "An earthy bohemian / 70s-inspired outfit with greens, browns, turquoise, and orange; paisley patterns; crochet and knit textures; flowy tiered skirts; linen or organic fabrics; relaxed layers; and organic, whimsical details.",
     "grunge": "A grunge fashion outfit with a worn or gritty feel, distressed fabric, dark or washed colors, leather, plaid, studs, buckles, asymmetric layers, or alternative styling.",
     "streetwear": "A streetwear outfit with relaxed oversized proportions, baggy jeans, a hoodie, a loose polo or graphic top, sporty layers, or casual urban styling.",
-    "y2k": "A Y2K fashion outfit with early 2000s styling: low-rise or flared jeans, embellished denim, rhinestones, bling, playful prints, a denim maxi skirt, or a distinctive 2000s-style top."
+    "y2k": "Y2K fashion is the bold, playful style movement inspired by the late 1990s and early 2000s. Think baggy jeans, baby tees, zip-up hoodies, graphic T-shirts, jorts, racing jackets, slim sunglasses, star details, chrome finishes, low-rise shapes, and accessories that make the outfit feel instantly more 2000s — including maxi denim skirts."
   },
   "exemplars": [
     {
@@ -27,9 +27,9 @@
     },
     {
       "style": "clean_girl",
-      "productId": "4",
-      "title": "Samara Long Sleeve Tee — Charcoal",
-      "image": "https://i.pinimg.com/originals/86/78/91/86789100253a24fdfa946221f11b61d5.png"
+      "productId": "27",
+      "title": "We The Free Easy Striped Tee",
+      "image": "https://i.pinimg.com/originals/bc/4a/6b/bc4a6bb31361cfb7ecc717699f1276b0.jpg"
     },
     {
       "style": "coquette",

@@ -32,6 +32,15 @@ test('the main photo zooms onto the sale garment', () => {
   assert.equal(cropBox(focusFrom([20, 20, 990, 980]), 1000, 1333), null, 'no crop when the piece fills the photo');
   assert.equal(focusFrom(null), null); assert.equal(focusFrom([1, 2, 3]), null);
 });
+test('modest pants with an immodest styled top crop to the pants only', () => {
+  // Listing sells pants; model wears a crop top. Gemini focus box is waistband→hem (lower frame).
+  const pantsFocus = focusFrom([480, 200, 980, 800]);
+  assert.ok(pantsFocus.y >= 0.45, 'crop starts at the waist, not the top');
+  const box = cropBox(pantsFocus, 1000, 1333);
+  assert.ok(box, 'crop applies when pants do not fill the frame');
+  assert.ok(box.top > 400, 'immodest upper styling is cut out of the catalog card');
+  assert.ok(box.top + box.height <= 1333);
+});
 test('search bar keeps her words and adds only what is missing', () => {
   const rules = { skirt: { sleeves: 'long', fit: 'loose' }, dress: { sleeves: 'long' } };
   assert.equal(searchBarQuery('black maxi skirt', { category: 'skirt', color: 'black' }, { rules, styles: ['earthy'] }), 'black maxi skirt loose women');

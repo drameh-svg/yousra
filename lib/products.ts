@@ -203,11 +203,11 @@ export const products: Product[] = [
     store: "W Concept",
     price: "$88",
     image: PIN("b5/54/15/b55415f91319c863240fff7be4fd7b61.jpg"),
-    aesthetic: "Y2K",
+    aesthetic: "Streetwear",
     storeUrl: "https://wconcept.com",
     pinUrl: "https://www.pinterest.com/pin/716635359503131592/",
     description:
-      "Long parachute skirt with string detail and a full, floor-length silhouette. Lightweight, utilitarian fabric with an effortless street-to-occasion range.",
+      "Long parachute skirt with string detail and a full, floor-length silhouette. Lightweight, utilitarian fabric with an effortless oversized urban streetwear range.",
     sizes: ["XS", "S", "M", "L"],
   },
   {
@@ -421,6 +421,35 @@ export const products: Product[] = [
     description:
       "Round neck long-sleeve top with contrast-colour polka dots. Light, easy, and endlessly mixable — a simple everyday piece at an accessible price.",
     sizes: ["XS", "S", "M", "L", "XL", "XXL"],
+  },
+
+  // ── Streetwear ─────────────────────────────────────────────────────────────
+  {
+    id: "31",
+    title: "Black Belted Long Sleeve Tunic",
+    store: "Duha Muslim Wear",
+    price: "$54",
+    image:
+      "https://cdn.shopify.com/s/files/1/0025/9021/2131/files/Snapinsta.app_383375380_18387343138000387_931012552437189547_n_1080_e0bc3a34-e7d9-40d7-a7c6-147b203c38fe.jpg?v=1705137792",
+    aesthetic: "Streetwear",
+    storeUrl: "https://duhamuslimwear.com/blogs/news/4-outfit-hijab-versi-si-cewek-mamba",
+    pinUrl: "",
+    description:
+      "Black long-sleeve tunic with a belted waist and high neckline. Oversized urban streetwear layering that stays opaque and covered for everyday modest dressing.",
+    sizes: ["S", "M", "L", "XL"],
+  },
+  {
+    id: "32",
+    title: "Wide-Leg City Cargo Trousers",
+    store: "Nissen",
+    price: "$62",
+    image: "https://www.nissen.co.jp/img/item/DER01/DER0123E0005/DER0123E0005_l_a033.jpg",
+    aesthetic: "Streetwear",
+    storeUrl: "https://www.nissen.co.jp/item/DER0123E0005",
+    pinUrl: "",
+    description:
+      "Baggy wide-leg cargo trousers in a soft beige. Relaxed streetwear fit with full-length coverage — the kind of oversized pant that anchors an everyday urban look.",
+    sizes: ["S", "M", "L", "XL"],
   },
 ];
 

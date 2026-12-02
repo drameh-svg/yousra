@@ -8,19 +8,16 @@ import {api} from '@/lib/api';
 import { nextStylePiece, type StyleVote } from "@/lib/style-discovery";
 import { writePrefs } from "@/lib/use-prefs";
 import { BRAND_LIST } from "@/lib/brands";
-import { products } from "@/lib/products";
+import { STYLE_TILES } from "@/lib/aesthetic-tiles";
+import type { Aesthetic } from "@/lib/products";
 
-type Aesthetic = "Y2K" | "Coquette" | "90s Minimalism" | "Clean Girl" | "Grunge" | "Streetwear" | "Earthy";
-
-const AESTHETICS: { label: Aesthetic; id: string; image: string; description: string }[] = [
-  { label: "90s Minimalism", id: "90s_minimalism", image: products.find((p) => p.id === "20")!.image, description: "Clean-cut, understated, tailored" },
-  { label: "Clean Girl", id: "clean_girl", image: products.find((p) => p.id === "1")!.image, description: "Solid basics, soft minimalism" },
-  { label: "Coquette", id: "coquette", image: products.find((p) => p.id === "7")!.image, description: "Bows, lace, romantic details" },
-  { label: "Earthy", id: "earthy", image: products.find((p) => p.id === "19")!.image, description: "Organic, warm, botanical" },
-  { label: "Grunge", id: "grunge", image: products.find((p) => p.id === "17")!.image, description: "Distressed, dark, alternative" },
-  { label: "Streetwear", id: "streetwear", image: products.find((p) => p.id === "13")!.image, description: "Oversized, urban, casual" },
-  { label: "Y2K", id: "y2k", image: products.find((p) => p.id === "13")!.image, description: "Early-2000s, metallic, playful" },
-];
+// Tiles come from curated clothes labeled with each SigLIP style, then modestness-filtered.
+const AESTHETICS = STYLE_TILES.map((t) => ({
+  label: t.label,
+  id: t.id,
+  image: t.image,
+  description: t.description,
+}));
 
 const MAX_CHOICES = 5;
 

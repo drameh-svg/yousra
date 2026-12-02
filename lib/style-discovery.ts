@@ -1,4 +1,5 @@
 import { products, type Product } from './products';
+import { modestCatalogPass } from './modest-clothes';
 export type StyleVote = { id: string; like: boolean };
 const words = (p: Product) => new Set(`${p.title} ${p.description}`.toLowerCase().match(/[a-z]{4,}/g) || []);
 export function affinity(a: Product, b: Product) {
@@ -10,6 +11,7 @@ export function styleScore(p: Product, styles: string[], votes: StyleVote[]) {
 }
 export function nextStylePiece(styles: string[], votes: StyleVote[]) {
  const seen=new Set(votes.map(v=>v.id));
- const pool=products.filter(p=>!seen.has(p.id)&&(!styles.length||styles.includes(p.aesthetic)));
+ // Only modest, style-labeled clothes from the curated dataset — same hard-hide cues as the feed.
+ const pool=products.filter(p=>!seen.has(p.id)&&modestCatalogPass(p)&&(!styles.length||styles.includes(p.aesthetic)));
  return pool.map(p=>({p,score:styleScore(p,styles,votes)-votes.reduce((n,v)=>{const ref=products.find(x=>x.id===v.id);return n+(ref&&ref.title.split(' ').some(w=>w.length>4&&p.title.includes(w))?0.35:0)},0)})).sort((a,b)=>b.score-a.score)[0]?.p;
 }

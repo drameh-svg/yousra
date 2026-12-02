@@ -4,19 +4,15 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { ProductCard } from "@/components/product-card";
-import { products } from "@/lib/products";
+import { STYLE_TILES } from "@/lib/aesthetic-tiles";
 import { spotlighted, categories, brands, trending } from "@/lib/explore-data";
 import { useBrandPreviews } from "@/lib/use-brand-previews";
 
-const aestheticTiles = [
-  { label: "90s Minimalism", slug: "90s-minimalism", image: products.find((p) => p.id === "20")!.image },
-  { label: "Clean Girl", slug: "clean-girl", image: products.find((p) => p.id === "1")!.image },
-  { label: "Coquette", slug: "coquette", image: products.find((p) => p.id === "7")!.image },
-  { label: "Earthy", slug: "earthy", image: products.find((p) => p.id === "19")!.image },
-  { label: "Grunge", slug: "grunge", image: products.find((p) => p.id === "17")!.image },
-  { label: "Streetwear", slug: "streetwear", image: products.find((p) => p.id === "13")!.image },
-  { label: "Y2K", slug: "y2k", image: products.find((p) => p.id === "13")!.image },
-];
+const aestheticTiles = STYLE_TILES.map((t) => ({
+  label: t.label,
+  slug: t.slug,
+  image: t.image,
+}));
 
 // Brand spotlight, aesthetics, categories and trending: shown under the community feed on /explore.
 export function ExploreBrands() {

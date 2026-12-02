@@ -269,9 +269,13 @@ EXAMPLES FROM OUR LABELS:
 
 OCCASION: everyday | work | formal | party | lounge | sport. party = cocktail, club, prom, homecoming, going-out, night-out or bridesmaid styles.
 REVEALING: true when the sale garment itself shows a lot of skin: strapless, spaghetti straps, one-shoulder, backless or low back, plunging neckline, bodycon mini, cut-outs, thigh-high slit, or see-through fabric. Never count styling pieces.
-FOCUS BOX: the sale garment's box in the FIRST photo as [ymin, xmin, ymax, xmax], integers from 0 to 1000, tight around that garment only (a skirt: waistband to hem, not the top worn with it; trousers: waistband to hem). null when the photo already shows only the garment (flat lay or close crop).
+FOCUS BOX (required for photo cropping): the sale garment's box in the FIRST photo as [ymin, xmin, ymax, xmax], integers from 0 to 1000, tight around that garment only. We crop the catalog image to this box so shoppers see the modest sale piece, not styling clothes worn with it.
+- Pants or trousers sold alone but photographed with a crop top, tank, or other revealing top: box the pants only (waistband to hem) — never include the immodest top.
+- Skirt sold alone with a bra top or crop top: box the skirt only (waistband to hem).
+- Cardigan or jacket over a slip dress when the cardigan/jacket is the sale item: box that outer layer.
+- null only when the photo already shows only the garment (flat lay or close crop).
 
-Return only JSON: {itemIsClothing:boolean (false for shoes, accessories or non-products), category: dress|skirt|top|pants|outerwear|unknown, colors:string[], styles:string[] (from the seven aesthetic ids above, strongest first, or [] if none fit), attributes:{sleeves:sleeveless|short|elbow|long|unknown, neckline:open|medium|high|unknown, length:mini|knee|midi|maxi|unknown, fit:fitted|regular|loose|wide|unknown, transparency:opaque|sheer|unknown, slits:none|present|unknown, cutouts:none|present|unknown}, evidence:{each attribute:{confidence:number 0..1, reason:string}}, occasion:string, revealing:boolean, focusBox:[ymin,xmin,ymax,xmax]|null, confidence:number 0..1}. Do not output retailer, size, price, shipping or URLs.
+Return only JSON: {itemIsClothing:boolean (false for shoes, accessories or non-products), category: dress|skirt|top|pants|outerwear|unknown, colors:string[], styles:string[] (from the seven aesthetic ids above, strongest first, or [] if none fit), attributes:{sleeves:sleeveless|short|elbow|long|unknown, neckline:open|medium|high|unknown, length:mini|knee|midi|maxi|unknown, fit:fitted|regular|loose|wide|unknown, transparency:opaque|sheer|unknown, slits:none|present|unknown, cutouts:none|present|unknown}, evidence:{each attribute:{confidence:number 0..1, reason:string}}, occasion:string, revealing:boolean, focusBox:[ymin,xmin,ymax,xmax]|null, confidence:number 0..1}. Do not output retailer, size, price, shipping or URLs. Always include focusBox when the sale garment shares the frame with other styled pieces.
 TITLE: ${p.title}
 DESCRIPTION: ${p.description}`;
 }

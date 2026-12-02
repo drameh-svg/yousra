@@ -226,6 +226,9 @@ test('labeled exemplars and refined style descriptions are shipped for Gemini', 
   assert.match(prompt, /90s_minimalism/);
   assert.match(prompt, /LABELED STYLE EXAMPLE/);
   assert.match(prompt, /never put clean_girl or coquette on dark-colored/);
+  assert.match(prompt, /FOCUS BOX/);
+  assert.match(prompt, /Pants or trousers sold alone/);
+  assert.match(prompt, /immodest top/);
   assert.match(styleGuideText(), /clean_girl/);
   assert.ok(STYLE_EXEMPLAR_META.every((e) => e.image && e.description));
   assert.equal(STYLE_EXEMPLAR_META.find((e) => e.style === 'clean_girl')?.productId, '27');

@@ -1,5 +1,5 @@
-// Seven SigLIP2 classifier aesthetics only. Old six-set / legacy tags are not accepted or remapped.
-// Aesthetic FILTERING uses styleClassification from the Python worker — never Gemini tags as the gate.
+// Seven shopper aesthetics only. Old six-set / legacy tags are not accepted or remapped.
+// Aesthetic FILTERING uses Gemini/Claude vision `styles[]` (guided by labeled exemplars), with brand-backed Serper as backup.
 
 export const CLASSIFIER_STYLES = ['90s_minimalism','clean_girl','coquette','earthy','grunge','streetwear','y2k'];
 export const AESTHETICS = CLASSIFIER_STYLES;
@@ -60,16 +60,13 @@ export function inferAesthetics(text) {
 }
 
 /**
- * Soft aesthetic tags for taste ranking. Prefer SigLIP ranks; else stored styles / text cues.
- * Never used as the hard gate when a shopper selects a style filter.
+ * Aesthetic tags for taste ranking and badges. Prefer vision/curated `styles[]`; else text cues.
+ * Hard gate when a shopper selects a style filter lives in styleFilterMatch (vision styles + brand backup).
  */
 export function productAesthetics(p) {
   if (p && typeof p === 'object' && styleCache.has(p)) return styleCache.get(p);
-  const fromClassifier = (p?.styleClassification?.status === 'ok' && Array.isArray(p.styleClassification.ranked))
-    ? p.styleClassification.ranked.map(r => r.style).filter(s => CLASSIFIER_STYLES.includes(s))
-    : [];
   const tagged = normalizeStyles(p?.styles);
-  const out = fromClassifier.length ? [...new Set(fromClassifier)] : (tagged.length ? tagged : inferAesthetics(`${p?.title || ''} ${p?.description || ''}`));
+  const out = tagged.length ? tagged : inferAesthetics(`${p?.title || ''} ${p?.description || ''}`);
   if (p && typeof p === 'object') styleCache.set(p, out);
   return out;
 }

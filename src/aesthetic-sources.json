@@ -1,5 +1,5 @@
 {
-  "_comment": "Brand-backed Serper sources for shopper aesthetics. Retailers listed for a style are rotated into every style-filtered search (same pattern as FEED_BRANDS for modesty). Brand match + discovery stamps pass the style gate when SigLIP is offline; Gemini/text tags never pass. Coverage and price filters still apply. streetwear/earthy/clean_girl use popular backup brands so searches still return style-accurate results.",
+  "_comment": "Brand-backed Serper sources for shopper aesthetics. Retailers listed for a style are rotated into every style-filtered search (same pattern as FEED_BRANDS for modesty). Brand match + discovery stamps are a backup when a piece is not yet vision-tagged; Gemini vision styles (with labeled exemplars) are the primary aesthetic gate. Coverage and price filters still apply.",
   "grunge": {
     "retailers": [
       { "name": "Minga London", "domain": "minga.london" },

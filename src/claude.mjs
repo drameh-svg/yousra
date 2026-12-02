@@ -82,11 +82,19 @@ export async function claudeDiscover(query,page=1,hint='') {
   return {curated,usage:data?.usage||null};
 }
 
-export async function claudeVision(prompt,images,legacyData) {
+export async function claudeVision(prompt,images,legacyData,{exemplars=[]}={}) {
   // Accepts [{mime,data}] (several photos of one product) or the older (prompt, mediaType, base64) form.
+  // Optional labeled style exemplars (from style-exemplars.mjs) are shown before the product photos.
   const photos=Array.isArray(images)?images:[{mime:images,data:legacyData}];
+  const { exemplarVisionParts } = await import('./style-exemplars.mjs');
   await reserve('claude_vision');
-  const data=await claudeRequest({model:claudeModel(),max_tokens:1600,system:'You are a careful fashion product analyst. Reply with one JSON object only.',messages:[{role:'user',content:[...photos.map(x=>({type:'image',source:{type:'base64',media_type:x.mime,data:x.data}})),{type:'text',text:prompt}]}]},{timeout:30000});
+  const content=[
+    {type:'text',text:prompt},
+    ...exemplarVisionParts(exemplars,'claude'),
+    {type:'text',text:'PRODUCT PHOTOS to label (sale garment only):'},
+    ...photos.map(x=>({type:'image',source:{type:'base64',media_type:x.mime,data:x.data}})),
+  ];
+  const data=await claudeRequest({model:claudeModel(),max_tokens:1600,system:'You are a careful fashion product analyst. Reply with one JSON object only.',messages:[{role:'user',content}]},{timeout:45000});
   const parsed=parseJson(blockText(data.content));
   if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error('Claude returned no garment JSON');
   return parsed;

@@ -151,7 +151,7 @@ export async function handle(request, context={}) {
     const url=new URL(request.url),path=url.pathname.replace(/\/$/,''),method=request.method;
     if(path==='/api/health'&&method==='GET'){
       const { styleWorkerConfigured, expectedModelVersion } = await import('./style-classifier.mjs');
-      return json({ok:true,authMode:config().auth,storage:config().storage,discovery:config().demo?'sample':'live',discoveryProvider:discoveryProvider(),vision:!!visionProvider(),visionProvider:visionProvider(),strictStock:strictStock(),styleWorker:styleWorkerConfigured(),styleModelVersion:expectedModelVersion(),revision:process.env.VERCEL_GIT_COMMIT_SHA?.slice(0,12)||null});
+      return json({ok:true,authMode:config().auth,storage:config().storage,discovery:config().demo?'sample':'live',discoveryProvider:discoveryProvider(),vision:!!visionProvider(),visionProvider:visionProvider(),strictStock:strictStock(),styleWorker:styleWorkerConfigured(),styleFilter:'gemini-vision+exemplars',styleModelVersion:expectedModelVersion(),revision:process.env.VERCEL_GIT_COMMIT_SHA?.slice(0,12)||null});
     }
     if(['/api/auth/google','/api/auth/callback'].includes(path))throw new HttpError(404,'Use email and password to sign in');
     if(['/api/auth/signup','/api/auth/signin'].includes(path)&&method==='POST') {

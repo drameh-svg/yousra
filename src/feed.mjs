@@ -11,7 +11,6 @@ import {config,hash,id,now,HttpError} from './util.mjs';
 import {background} from './background.mjs';
 import {normalizeStyles,classifierStyle,isClassifierStyle} from './taxonomy.mjs';
 import {strictStock} from './stock.mjs';
-import {classifyStyleBatch,styleWorkerConfigured,shouldClassify,enqueueStyleClassification} from './style-classifier.mjs';
 import {styleBrandNames,discoverAestheticExtras} from './aesthetic-sources.mjs';
 
 export const feedInteractions=lib=>Object.entries(lib.reactions).map(([productId,r])=>({...r,productId,saved:lib.collections.some(c=>!c.system&&c.productIds.includes(productId))}));
@@ -123,13 +122,7 @@ export function saveNextBatch(profile,lib,seenNow=[]){
 }
 export async function createFeed(profile,lib,filters={}){
   let items=null,source='catalog';
-  // When the trained worker is configured, await classify before ranking (same as before).
-  // Brand-backed Serper still fills the feed when Modal/worker is unset — no hard stop.
-  if(filters.style&&styleWorkerConfigured()&&!config().demo){
-    const all=await products({fresh:true});
-    const candidates=eligible(all,profile,lib,{...filters,style:''}).filter(p=>shouldClassify(p).run).slice(0,12);
-    if(candidates.length)remember((await classifyStyleBatch(candidates.map(p=>p.id))).products);
-  }
+  // Aesthetic filtering uses Gemini vision styles (plus brand-backed Serper backup). No SigLIP worker.
   if(!config().demo&&!hasFilters(filters)){
     const [next,starter]=await Promise.all([store.get('feed_next',profile.id,profile.id),store.get('cache',STARTER_KEY)]);
     const sameProfile=next&&(next.profileVersion??0)===(profile.version??0);
@@ -209,16 +202,12 @@ export function warmRound(profile,lib,round,filters={}){
   })();
 }
 // Photo checks run after the response: new pieces show at once (judged from their listing text), and the
-// photo analysis re-ranks or removes them on the next load. Shared by the feed and search.
-// style: a style filter is on, so the coverage check skips its own style guess and the trained style classifier
-// labels the pieces instead (awaited when STYLE_WORKER_* is set, otherwise queued).
+// photo analysis (coverage + Gemini aesthetic styles) re-ranks or removes them on the next load.
 export async function analyzeAll(ids,{style=false}={}){
   const todo=[...new Set(ids)],n=analysisConcurrency();
   for(let i=0;i<todo.length;i+=n){
     const batch=todo.slice(i,i+n);
     remember((await Promise.allSettled(batch.map(key=>analyzeStored(key,{deferStyle:style})))).filter(r=>r.status==='fulfilled'&&r.value).map(r=>r.value));
-    if(style&&styleWorkerConfigured())remember((await classifyStyleBatch(batch)).products);
-    else if(style)enqueueStyleClassification(batch);
   }
 }
 const roundsPerLoad=()=>Math.max(1,Math.min(3,Number(process.env.FEED_ROUNDS_PER_LOAD||2)));

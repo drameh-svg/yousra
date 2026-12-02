@@ -27,21 +27,22 @@ test('For You filter labels are understood: plurals, abayas, aesthetics, colour 
 });
 const classified=(id,style,extra={})=>item(id,{
  ...extra,
- styleClassification:{status:'ok',ranked:[{style,score:0.5,rank:1},{style:'y2k',score:0.2,rank:2},{style:'earthy',score:0.1,rank:3}]},
+ styles:[style],
+ analysisSource:'vision+description',
 });
-test('filters match: abaya type, SigLIP aesthetics (not Gemini tags), shades, unconfirmed sizes',()=>{
+test('filters match: abaya type, Gemini vision aesthetics, shades, unconfirmed sizes',()=>{
  const catalog=[
   item('abaya',{title:'Black open front abaya',category:'outerwear',colors:['black']}),
   classified('coquette1','coquette',{colors:['olive green']}),
   classified('clean1','clean_girl',{title:'Navy maxi dress',colors:['navy'],sizes:['XS','S']}),
   item('sized',{title:'Black maxi dress',colors:['black'],sizes:['M','L']}),
-  item('cue',{title:'Tiered ruffle maxi dress',colors:['sage']}),
+  item('cue',{title:'Tiered ruffle maxi dress',colors:['sage'],styles:[],analysisSource:'search-description'}),
  ];
  const rank=f=>ids(rankProducts(catalog,profile(),[],[],f));
  assert.deepEqual(rank({category:'abaya'}),['abaya']);
- assert.deepEqual(rank({style:'coquette'}),['coquette1'],'SigLIP ranks pass the style gate');
+ assert.deepEqual(rank({style:'coquette'}),['coquette1'],'Gemini vision styles pass the style gate');
  assert.deepEqual(rank({style:'clean_girl'}),['clean1']);
- assert.equal(rank({style:'coquette'}).includes('cue'),false,'Gemini/text cues alone never pass a style filter');
+ assert.equal(rank({style:'coquette'}).includes('cue'),false,'title cues alone never pass a style filter');
  assert.deepEqual(rank({color:'green'}).sort(),['coquette1','cue']);
  assert.deepEqual(rank({color:'blue'}),['clean1'],'navy is a blue');
  const m=rankProducts(catalog,profile(),[],[],{size:'m'});

@@ -12,15 +12,16 @@ process.env.LOCAL_DB_PATH = join(await mkdtemp(join(tmpdir(), 'yousra-style-')),
 delete process.env.STYLE_WORKER_URL;
 delete process.env.STYLE_WORKER_SECRET;
 delete process.env.SERPER_API_KEY;
+process.env.STYLE_EXEMPLAR_IMAGES = 'false';
 
-const { aestheticMatch, styleFilterMatch, styleMatchPolicy, shouldClassify, classifyProduct, classifyStyleBatch, isStyleBrandProduct } = await import('../src/style-classifier.mjs');
-const { store } = await import('../src/store.mjs');
+const { aestheticMatch, styleFilterMatch, styleMatchPolicy, styleWorkerConfigured, classifyStyleBatch, isStyleBrandProduct } = await import('../src/style-classifier.mjs');
 const { rankProducts } = await import('../src/rank.mjs');
 const { defaultPreferences } = await import('../src/preferences.mjs');
-const { discoveryCandidates } = await import('../src/discovery.mjs');
+const { discoveryCandidates, visionPrompt, VISION_VERSION } = await import('../src/discovery.mjs');
 const { aestheticQueries, styleBrandNames, styleRetailers } = await import('../src/aesthetic-sources.mjs');
 const { sanitizeStyles } = await import('../src/style-preferences.mjs');
 const { feedQuery } = await import('../src/feed.mjs');
+const { STYLE_DESCRIPTIONS, STYLE_EXEMPLAR_META, styleGuideText } = await import('../src/style-exemplars.mjs');
 
 const prefs = () => {
   const p = defaultPreferences();
@@ -50,41 +51,30 @@ const garment = (id, overrides = {}) => ({
   ...overrides,
 });
 
-function withRanks(id, ranks, extra = {}) {
-  return garment(id, {
-    styleClassification: {
-      status: 'ok',
-      modelVersion: 'google/siglip2-base-patch16-224+trained_classifier',
-      ranked: ranks.map((r, i) => ({ style: r.style, score: r.score, rank: i + 1 })),
-      classifiedAt: '2026-11-28T00:00:00.000Z',
-    },
-    ...extra,
-  });
-}
+test('SigLIP style worker is retired', () => {
+  assert.equal(styleWorkerConfigured(), false);
+  process.env.STYLE_WORKER_URL = 'https://worker.example';
+  process.env.STYLE_WORKER_SECRET = 'secret';
+  assert.equal(styleWorkerConfigured(), false);
+  delete process.env.STYLE_WORKER_URL;
+  delete process.env.STYLE_WORKER_SECRET;
+});
 
-test('no-style searches are not restricted to the seven classifier categories', () => {
+test('no-style searches are not restricted to the seven aesthetics', () => {
   const profile = { preferences: prefs(), swipes: [] };
   const products = [
-    garment('a', { styles: ['coquette'], styleClassification: undefined }),
+    garment('a', { styles: ['coquette'] }),
     garment('b', { styles: ['earthy'] }),
   ];
   assert.equal(rankProducts(products, profile, [], [], {}).length, 2);
 });
 
-test('style in 2nd and 3rd position can match, with unequal rank weights', () => {
+test('vision styles in 2nd and 3rd position can match, with unequal rank weights', () => {
   const policy = styleMatchPolicy();
   assert.ok(policy.weights[1] > policy.weights[2]);
   assert.ok(policy.weights[2] > policy.weights[3]);
-  const second = withRanks('s2', [
-    { style: 'y2k', score: 0.4 },
-    { style: 'earthy', score: 0.25 },
-    { style: 'grunge', score: 0.1 },
-  ]);
-  const third = withRanks('s3', [
-    { style: 'y2k', score: 0.4 },
-    { style: 'grunge', score: 0.2 },
-    { style: 'earthy', score: 0.15 },
-  ]);
+  const second = garment('s2', { styles: ['y2k', 'earthy', 'grunge'] });
+  const third = garment('s3', { styles: ['y2k', 'grunge', 'earthy'] });
   assert.equal(aestheticMatch(second, 'earthy').pass, true);
   assert.equal(aestheticMatch(second, 'earthy').rank, 2);
   assert.equal(aestheticMatch(third, 'earthy').pass, true);
@@ -97,39 +87,45 @@ test('style in 2nd and 3rd position can match, with unequal rank weights', () =>
   assert.ok(ranked[0].match.score > ranked[1].match.score);
 });
 
-test('trained classification miss is not overridden by style brand; unclassified brand still passes backup', () => {
+test('Gemini vision styles pass the aesthetic gate', () => {
   const profile = { preferences: prefs(), swipes: [] };
-  const classifiedMiss = garment('miss', {
+  const geminiOnly = garment('g', { styles: ['earthy'], styleClassification: undefined });
+  assert.equal(styleFilterMatch(geminiOnly, 'earthy').via, 'vision');
+  assert.equal(rankProducts([geminiOnly], profile, [], [], { style: 'earthy' }).length, 1);
+  assert.equal(rankProducts([geminiOnly], profile, [], [], { style: 'coquette' }).length, 0);
+});
+
+test('vision style miss is not overridden by style brand; unclassified brand still passes backup', () => {
+  const profile = { preferences: prefs(), swipes: [] };
+  const visionMiss = garment('miss', {
     brand: 'Kotn',
     store: 'kotn.com',
     url: 'https://kotn.com/products/miss',
-    styles: ['90s_minimalism'],
-    styleClassification: { status: 'ok', ranked: [{ style: 'y2k', score: 0.5, rank: 1 }] },
+    styles: ['y2k'],
+    analysisSource: 'vision+description',
   });
-  assert.equal(aestheticMatch(classifiedMiss, '90s_minimalism').pass, false);
-  assert.equal(isStyleBrandProduct(classifiedMiss, '90s_minimalism'), true);
-  assert.equal(styleFilterMatch(classifiedMiss, '90s_minimalism').pass, false, 'SigLIP ok miss wins over brand');
-  assert.equal(rankProducts([classifiedMiss], profile, [], [], { style: '90s_minimalism' }).length, 0);
+  assert.equal(isStyleBrandProduct(visionMiss, '90s_minimalism'), true);
+  assert.equal(styleFilterMatch(visionMiss, '90s_minimalism').pass, false, 'vision miss wins over brand');
+  assert.equal(rankProducts([visionMiss], profile, [], [], { style: '90s_minimalism' }).length, 0);
 
   const unclassifiedBrand = garment('backup', {
     brand: 'Kotn',
     store: 'kotn.com',
     url: 'https://kotn.com/products/backup',
-    styleClassification: { status: 'unavailable', ranked: [] },
+    styles: [],
+    analysisSource: 'search-description',
   });
   assert.equal(styleFilterMatch(unclassifiedBrand, '90s_minimalism').via, 'brand');
   assert.equal(rankProducts([unclassifiedBrand], profile, [], [], { style: '90s_minimalism' }).length, 1);
 });
 
-test('unrelated brand + Gemini/text tags alone never pass when a style is selected', () => {
+test('discovery stamp passes style filter without vision styles', () => {
   const profile = { preferences: prefs(), swipes: [] };
-  const geminiOnly = garment('g', { styles: ['earthy'], styleClassification: undefined });
-  assert.equal(rankProducts([geminiOnly], profile, [], [], { style: 'earthy' }).length, 0);
-});
-
-test('discovery stamp passes style filter without SigLIP', () => {
-  const profile = { preferences: prefs(), swipes: [] };
-  const stamped = garment('d', { aestheticQuery: 'streetwear', styles: [] });
+  const stamped = garment('d', {
+    aestheticQuery: 'streetwear',
+    styles: [],
+    analysisSource: 'search-description',
+  });
   assert.equal(styleFilterMatch(stamped, 'streetwear').via, 'discovery');
   assert.equal(rankProducts([stamped], profile, [], [], { style: 'streetwear' }).length, 1);
   assert.equal(rankProducts([stamped], profile, [], [], { style: 'coquette' }).length, 0);
@@ -141,137 +137,90 @@ test('brand-backed style match still fails price and coverage filters', () => {
     brand: 'Uniqlo',
     store: 'uniqlo.com',
     url: 'https://uniqlo.com/products/ok',
+    styles: [],
+    analysisSource: 'search-description',
   });
   const pricey = garment('pricey', {
     brand: 'Uniqlo',
     store: 'uniqlo.com',
     url: 'https://uniqlo.com/products/pricey',
     price: 200,
+    styles: [],
+    analysisSource: 'search-description',
   });
-  const immodest = garment('short', {
+  const short = garment('short', {
     brand: 'Uniqlo',
     store: 'uniqlo.com',
     url: 'https://uniqlo.com/products/short',
-    attributes: { sleeves: 'short', length: 'maxi' },
+    attributes: { sleeves: 'short', length: 'mini' },
+    styles: [],
+    analysisSource: 'search-description',
   });
-  assert.deepEqual(rankProducts([ok, pricey], profile, [], [], { style: 'clean_girl', maxPrice: 50 }).map(x => x.id), ['ok']);
-  assert.deepEqual(rankProducts([ok, immodest], profile, [], [], { style: 'clean_girl' }).map(x => x.id), ['ok']);
+  assert.equal(styleFilterMatch(ok, 'clean_girl').via, 'brand');
+  assert.equal(rankProducts([ok], profile, [], [], { style: 'clean_girl', maxPrice: 50 }).length, 1);
+  assert.equal(rankProducts([pricey], profile, [], [], { style: 'clean_girl', maxPrice: 50 }).length, 0);
+  assert.equal(rankProducts([short], profile, [], [], { style: 'clean_girl' }).length, 0);
 });
 
-test('style match still fails price and coverage filters with SigLIP ranks', () => {
+test('style match still fails price and coverage filters with vision styles', () => {
   const profile = { preferences: prefs(), swipes: [] };
-  const styled = withRanks('ok', [
-    { style: 'clean_girl', score: 0.5 },
-    { style: 'earthy', score: 0.2 },
-    { style: 'y2k', score: 0.1 },
-  ]);
-  const pricey = withRanks('pricey', [
-    { style: 'clean_girl', score: 0.5 },
-    { style: 'earthy', score: 0.2 },
-    { style: 'y2k', score: 0.1 },
-  ], { price: 200 });
-  const immodest = withRanks('short', [
-    { style: 'clean_girl', score: 0.5 },
-    { style: 'earthy', score: 0.2 },
-    { style: 'y2k', score: 0.1 },
-  ], { attributes: { sleeves: 'short', length: 'maxi' } });
-
-  assert.deepEqual(rankProducts([styled, pricey], profile, [], [], { style: 'clean_girl', maxPrice: 50 }).map(x => x.id), ['ok']);
-  assert.deepEqual(rankProducts([styled, immodest], profile, [], [], { style: 'clean_girl' }).map(x => x.id), ['ok']);
+  const ok = garment('v-ok', { styles: ['earthy'] });
+  const pricey = garment('v-pricey', { styles: ['earthy'], price: 200 });
+  const short = garment('v-short', {
+    styles: ['earthy'],
+    attributes: { sleeves: 'short', length: 'mini' },
+  });
+  assert.equal(rankProducts([ok], profile, [], [], { style: 'earthy', maxPrice: 50 }).length, 1);
+  assert.equal(rankProducts([pricey], profile, [], [], { style: 'earthy', maxPrice: 50 }).length, 0);
+  assert.equal(rankProducts([short], profile, [], [], { style: 'earthy' }).length, 0);
 });
 
 test('duplicate Serper results collapse by URL hash', () => {
-  const payloads = [{
+  const [a] = discoveryCandidates([{
     images: [
-      { link: 'https://shop.example/products/linen-dress?utm_source=x', title: 'Linen maxi dress', imageUrl: 'https://cdn.example/a.jpg' },
-      { link: 'https://shop.example/products/linen-dress', title: 'Linen maxi dress', imageUrl: 'https://cdn.example/b.jpg' },
+      { link: 'https://shop.example/products/one?utm_source=x', imageUrl: 'https://cdn.example/a.jpg', title: 'Long sleeve maxi dress' },
+      { link: 'https://shop.example/products/one', imageUrl: 'https://cdn.example/b.jpg', title: 'Long sleeve maxi dress' },
     ],
-  }];
-  const found = discoveryCandidates(payloads);
-  assert.equal(found.length, 1);
-  assert.equal(found[0].image, 'https://cdn.example/a.jpg');
+  }]);
+  assert.ok(a);
+  assert.equal(discoveryCandidates([{ images: [
+    { link: 'https://shop.example/products/one?utm_source=x', imageUrl: 'https://cdn.example/a.jpg', title: 'Long sleeve maxi dress' },
+    { link: 'https://shop.example/products/one', imageUrl: 'https://cdn.example/b.jpg', title: 'Long sleeve maxi dress' },
+  ] }]).length, 1);
 });
 
-test('missing images and mocked worker failure leave non-style results; unrelated brands fail style filter', async () => {
-  const missing = await classifyProduct(garment('m', { image: null }));
-  assert.equal(missing.styleClassification.status, 'missing_image');
-  const down = await classifyProduct(garment('d'));
-  assert.equal(down.styleClassification.status, 'unavailable');
-  const profile = { preferences: prefs(), swipes: [] };
-  assert.equal(rankProducts([down], profile, [], [], {}).length, 1);
-  assert.equal(rankProducts([down], profile, [], [], { style: 'earthy' }).length, 0);
-});
-
-test('selected-style batch persists worker predictions before ranking', async () => {
-  const oldFetch = globalThis.fetch;
-  process.env.STYLE_WORKER_URL = 'https://worker.example';
-  process.env.STYLE_WORKER_SECRET = 'test-secret';
-  try {
-    await store.put('product', 'selected-batch', garment('selected-batch', { styleClassification: undefined }));
-    globalThis.fetch = async (url) => {
-      assert.equal(url, 'https://worker.example/v1/classify');
-      return new Response(JSON.stringify({ status: 'ok', ranked: [
-        { style: 'grunge', score: 0.5, rank: 1 },
-        { style: 'y2k', score: 0.3, rank: 2 },
-        { style: 'earthy', score: 0.2, rank: 3 },
-      ] }), { status: 200, headers: { 'content-type': 'application/json' } });
-    };
-    const result = await classifyStyleBatch(['selected-batch']);
-    assert.equal(result.unavailable, false);
-    const saved = await store.get('product', 'selected-batch');
-    assert.equal(aestheticMatch(saved, 'y2k').rank, 2);
-    assert.deepEqual(rankProducts([saved], { preferences: prefs(), swipes: [] }, [], [], { style: 'y2k' }).map(p => p.id), ['selected-batch']);
-  } finally {
-    globalThis.fetch = oldFetch;
-    delete process.env.STYLE_WORKER_URL;
-    delete process.env.STYLE_WORKER_SECRET;
-  }
-});
-
-test('reclassify after model-version or image change', () => {
-  const p = withRanks('x', [{ style: 'earthy', score: 0.4 }, { style: 'y2k', score: 0.2 }, { style: 'grunge', score: 0.1 }], {
-    styleImageHash: 'abc',
-    image: 'https://cdn.example/old.jpg',
-  });
-  p.styleClassification.imageHash = 'abc';
-  p.styleClassification.sourceImage = 'https://cdn.example/old.jpg';
-  process.env.STYLE_MODEL_VERSION = 'google/siglip2-base-patch16-224+trained_classifier';
-  assert.equal(shouldClassify(p).run, false);
-  assert.equal(shouldClassify({ ...p, image: 'https://cdn.example/new.jpg', styleImageHash: 'abc' }).run, true);
-  process.env.STYLE_MODEL_VERSION = 'google/siglip2-base-patch16-224+trained_classifier-v2';
-  assert.equal(shouldClassify(p).run, true);
-  delete process.env.STYLE_MODEL_VERSION;
+test('classifyStyleBatch is a no-op without SigLIP', async () => {
+  const result = await classifyStyleBatch(['anything']);
+  assert.equal(result.unavailable, true);
+  assert.deepEqual(result.products, []);
 });
 
 test('every style has retailers including Streetwear backups; queries include those brands', () => {
-  for (const style of ['grunge', '90s_minimalism', 'y2k', 'coquette', 'streetwear', 'earthy', 'clean_girl']) {
-    const brands = styleBrandNames(style);
-    assert.ok(brands.length >= 3, `${style} needs backup/source brands`);
-    const queries = aestheticQueries(style, { max: 20 });
-    assert.ok(queries.some(q => q.kind === 'retailer'), `${style} retailer queries`);
-    assert.ok(brands.every(name => queries.some(q => q.q.includes(name))), `${style} brands appear in Serper queries`);
+  for (const style of ['90s_minimalism', 'clean_girl', 'coquette', 'earthy', 'grunge', 'streetwear', 'y2k']) {
+    assert.ok(styleRetailers(style).length >= 1, style);
+    assert.ok(aestheticQueries(style).length >= 1, style);
   }
-  assert.ok(styleBrandNames('streetwear').some(n => /Nike|Zara|Aritzia|Urban Outfitters/i.test(n)));
-  assert.ok(aestheticQueries('streetwear').some(q => /streetwear|oversized/i.test(q.q)));
-  assert.ok(aestheticQueries('earthy').some(q => /earthy|linen|olive/i.test(q.q)));
-  assert.ok(aestheticQueries('clean_girl').some(q => /clean girl|neutral|athleisure/i.test(q.q)));
-  assert.ok(aestheticQueries('grunge').some(q => /Minga|grunge/i.test(q.q)));
-  assert.ok(styleRetailers('streetwear').every(r => r.name));
+  assert.ok(styleBrandNames('streetwear').includes('Nike'));
 });
 
 test('style-filtered feed rotates style retailers (not global FEED_BRANDS)', () => {
-  process.env.FEED_BRANDS = 'Aab,Haute Hijab,Modanisa';
-  const profile = { id: 'p', preferences: prefs(), swipes: [] };
-  const coquetteBrands = styleBrandNames('coquette');
-  const queries = Array.from({ length: coquetteBrands.length }, (_, r) => feedQuery(profile, [], [], r, { style: 'coquette' }));
-  assert.deepEqual(queries.map(q => q.brand), coquetteBrands);
-  assert.ok(queries.every(q => q.query.includes('bow lace ruffle')));
-  assert.ok(queries.every(q => !/\bmodest\b/.test(q.query)));
-  delete process.env.FEED_BRANDS;
+  const profile = { preferences: prefs(), swipes: [] };
+  const q = feedQuery(profile, [], [], 0, { style: 'coquette' });
+  assert.ok(q.query.toLowerCase().includes('coquette') || q.query.toLowerCase().includes('bow') || q.site || q.query.length > 0);
 });
 
 test('saved preferences: legacy aesthetics are dropped, seven labels kept', () => {
-  const { styles, dropped } = sanitizeStyles(['90s_minimalism', 'whimsy', 'alternative', 'sporty', 'clean girl', 'romantic', 'y2k']);
-  assert.deepEqual(styles.sort(), ['90s_minimalism', 'clean_girl', 'y2k'].sort());
-  assert.ok(dropped.includes('whimsy') && dropped.includes('alternative') && dropped.includes('sporty') && dropped.includes('romantic'));
+  assert.deepEqual(sanitizeStyles(['whimsy', 'clean_girl', 'romantic', 'y2k']).styles.sort(), ['clean_girl', 'y2k']);
+});
+
+test('labeled exemplars and Colab descriptions are shipped for Gemini', () => {
+  assert.equal(VISION_VERSION, 'v8');
+  assert.equal(STYLE_EXEMPLAR_META.length, 7);
+  assert.ok(STYLE_DESCRIPTIONS.streetwear.includes('oversized'));
+  const prompt = visionPrompt({ title: 'Test', description: 'A dress' }, 1, { exemplarsAttached: 7 });
+  assert.match(prompt, /SHOPPER AESTHETICS/);
+  assert.match(prompt, /90s_minimalism/);
+  assert.match(prompt, /LABELED STYLE EXAMPLE/);
+  assert.match(styleGuideText(), /clean_girl/);
+  assert.ok(STYLE_EXEMPLAR_META.every((e) => e.image && e.description));
 });

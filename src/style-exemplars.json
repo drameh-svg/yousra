@@ -1,0 +1,65 @@
+{
+  "_comment": "Labeled clothes exemplars + Colab style_descriptions for Gemini aesthetic filtering. Images are curated catalog pieces labeled with each SigLIP seven-label style (modest picks). Not mood boards.",
+  "styles": [
+    "90s_minimalism",
+    "clean_girl",
+    "coquette",
+    "earthy",
+    "grunge",
+    "streetwear",
+    "y2k"
+  ],
+  "descriptions": {
+    "90s_minimalism": "A 1990s minimalist chic outfit with clean-cut understated clothing, a simple sweater or long-sleeve top, a plain midi or maxi skirt, denim skirt, belt, boots, or leather jacket.",
+    "clean_girl": "A clean girl outfit with simple solid-color basics, a plain top, matching set, sweatshirt, sweatpants, workout jacket, or understated athleisure with minimal decoration.",
+    "coquette": "A coquette fashion outfit with romantic feminine details such as bows, lace, ruffles, delicate floral patterns, soft pink and white, or dolly-inspired clothing.",
+    "earthy": "An earthy bohemian fashion outfit with brown, olive green, rust or turquoise colors, crochet or textured fabric, flowing layers, a relaxed skirt, or organic and whimsical details.",
+    "grunge": "A grunge fashion outfit with a worn or gritty feel, distressed fabric, dark or washed colors, leather, plaid, studs, buckles, asymmetric layers, or alternative styling.",
+    "streetwear": "A streetwear outfit with relaxed oversized proportions, baggy jeans, a hoodie, a loose polo or graphic top, sporty layers, or casual urban styling.",
+    "y2k": "A Y2K fashion outfit with early 2000s styling: low-rise or flared jeans, embellished denim, rhinestones, bling, playful prints, a denim maxi skirt, or a distinctive 2000s-style top."
+  },
+  "exemplars": [
+    {
+      "style": "90s_minimalism",
+      "productId": "3",
+      "title": "Boat-Neck Fine Knit Jumper",
+      "image": "https://i.pinimg.com/originals/2c/cb/53/2ccb5344fe566f8cfbf2d1a02f805454.jpg"
+    },
+    {
+      "style": "clean_girl",
+      "productId": "4",
+      "title": "Samara Long Sleeve Tee — Charcoal",
+      "image": "https://i.pinimg.com/originals/86/78/91/86789100253a24fdfa946221f11b61d5.png"
+    },
+    {
+      "style": "coquette",
+      "productId": "7",
+      "title": "Lace Flower Abaya Set — Pink",
+      "image": "https://i.pinimg.com/originals/f6/e6/42/f6e642d74775c03f1b9dfac7bc50b5c1.jpg"
+    },
+    {
+      "style": "earthy",
+      "productId": "28",
+      "title": "Jenny Café — Oversized Tie-Front Top",
+      "image": "https://i.pinimg.com/originals/97/d3/c9/97d3c9be8078f8eb5cdca36343cea0fc.jpg"
+    },
+    {
+      "style": "grunge",
+      "productId": "16",
+      "title": "RELABEL Striped Pleated Henley",
+      "image": "https://i.pinimg.com/originals/f1/0d/20/f10d20c50cf13ad07a5fe516ce8b0aa9.jpg"
+    },
+    {
+      "style": "streetwear",
+      "productId": "31",
+      "title": "Black Belted Long Sleeve Tunic",
+      "image": "https://cdn.shopify.com/s/files/1/0025/9021/2131/files/Snapinsta.app_383375380_18387343138000387_931012552437189547_n_1080_e0bc3a34-e7d9-40d7-a7c6-147b203c38fe.jpg?v=1705137792"
+    },
+    {
+      "style": "y2k",
+      "productId": "13",
+      "title": "Y2K Cyber Zip-Up Turtleneck Cardigan",
+      "image": "https://i.pinimg.com/originals/31/a6/f7/31a6f745770e415d7690ffedccc632ba.png"
+    }
+  ]
+}

@@ -53,8 +53,8 @@ export function rankProducts(products, profile, interactions, swipes, filters={}
       const named=colorFamilies([p.title]);
       if(named.length?!named.includes(filters.color):!colorFamilies(p.colors).includes(filters.color))return [];
     }
-    // Aesthetic gate BEFORE coverage/modesty. Gemini/text tags never pass.
-    // Trained SigLIP top-3 when classified; brand-backed Serper backup when worker unset/unavailable.
+    // Aesthetic gate BEFORE coverage/modesty.
+    // Gemini/Claude vision styles (exemplar-guided); brand-backed Serper backup when not yet vision-tagged.
     let aesthetic=null;
     if(filters.style){
       const clf=classifierStyle(filters.style);

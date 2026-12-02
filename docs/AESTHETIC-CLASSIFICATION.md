@@ -38,4 +38,4 @@ npm run dev
 # For You → pick a style → pieces with matching vision styles (or style brands while pending)
 ```
 
-Vision cache key includes `VISION_VERSION` (`v8`); bumping re-runs style+coverage labeling on next analyze.
+Vision cache key includes `VISION_VERSION` (`v9`); bumping re-runs style+coverage labeling on next analyze. Style definitions live in `src/style-exemplars.json` (clean_girl/coquette avoid dark colors; earthy prefers 70s/paisley/crochet/tiered greens–oranges; y2k is late-90s/early-2000s cues).

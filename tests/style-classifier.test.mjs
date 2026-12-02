@@ -213,14 +213,20 @@ test('saved preferences: legacy aesthetics are dropped, seven labels kept', () =
   assert.deepEqual(sanitizeStyles(['whimsy', 'clean_girl', 'romantic', 'y2k']).styles.sort(), ['clean_girl', 'y2k']);
 });
 
-test('labeled exemplars and Colab descriptions are shipped for Gemini', () => {
-  assert.equal(VISION_VERSION, 'v8');
+test('labeled exemplars and refined style descriptions are shipped for Gemini', () => {
+  assert.equal(VISION_VERSION, 'v9');
   assert.equal(STYLE_EXEMPLAR_META.length, 7);
   assert.ok(STYLE_DESCRIPTIONS.streetwear.includes('oversized'));
+  assert.match(STYLE_DESCRIPTIONS.clean_girl, /Do NOT label dark colors/i);
+  assert.match(STYLE_DESCRIPTIONS.coquette, /lace|floral|fluffy/i);
+  assert.match(STYLE_DESCRIPTIONS.earthy, /paisley|crochet|tiered|turquoise/i);
+  assert.match(STYLE_DESCRIPTIONS.y2k, /baggy jeans|baby tees|zip-up hoodies/i);
   const prompt = visionPrompt({ title: 'Test', description: 'A dress' }, 1, { exemplarsAttached: 7 });
   assert.match(prompt, /SHOPPER AESTHETICS/);
   assert.match(prompt, /90s_minimalism/);
   assert.match(prompt, /LABELED STYLE EXAMPLE/);
+  assert.match(prompt, /never put clean_girl or coquette on dark-colored/);
   assert.match(styleGuideText(), /clean_girl/);
   assert.ok(STYLE_EXEMPLAR_META.every((e) => e.image && e.description));
+  assert.equal(STYLE_EXEMPLAR_META.find((e) => e.style === 'clean_girl')?.productId, '27');
 });

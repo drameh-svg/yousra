@@ -27,12 +27,12 @@ const ALIASES = {
 // Soft text cues for taste features when no classifier ranks exist — NOT for style gates.
 const cue = phrases => new RegExp(`\\b(?:${phrases.join('|')})\\b`);
 const CUES = {
-  y2k: cue(['y2k','metallic','iridescent','holographic','rhinestones?','bedazzled','butterfly','velour','baby tee','low[- ]rise','cyber','futuristic','chrome','mesh top','cargo']),
-  coquette: cue(['coquette','cottagecore','fairy','puff[- ]sleeves?','ruffled?','ruffles','frill(?:ed|s|y)?','lace trim','tulle','organza','smock(?:ed|ing)?','broderie','eyelet','pastel','ditsy','prairie','bow detail','tiered']),
+  y2k: cue(['y2k','metallic','iridescent','holographic','rhinestones?','bedazzled','butterfly','velour','baby tee','low[- ]rise','cyber','futuristic','chrome','mesh top','cargo','jorts','racing jacket','star detail','maxi denim']),
+  coquette: cue(['coquette','cottagecore','fairy','puff[- ]sleeves?','ruffled?','ruffles','frill(?:ed|s|y)?','lace','floral','fluffy','fuzzy','tulle','organza','smock(?:ed|ing)?','broderie','eyelet','pastel','ditsy','prairie','bow detail']),
   '90s_minimalism': cue(['90s','nineties','slip dress','satin slip','blazer','tailored','structured','minimalist','column dress','monochrome','pinstripe','trench']),
-  clean_girl: cue(['clean girl','ribbed','basic','essentials?','everyday','jersey','modal','neutral','oat','stone','ecru','effortless','soft knit','lounge','relaxed fit']),
+  clean_girl: cue(['clean girl','ribbed','basic','essentials?','everyday','jersey','modal','neutral','oat','stone','ecru','cream','blush','effortless','soft knit','lounge','relaxed fit']),
   grunge: cue(['grunge','punk','goth(?:ic)?','edgy','buckles?','grommets?','distressed','patchwork','asymmetric(?:al)?','corset','leather','studded','band tee','dark academia']),
-  earthy: cue(['earthy','linen','terracotta','rust','olive','moss','sand','corduroy','suede','botanical','embroidered','embroidery','folk','crochet','natural fabric','organic cotton','khaki','camel','tan']),
+  earthy: cue(['earthy','linen','terracotta','rust','olive','moss','sand','corduroy','suede','botanical','embroidered','embroidery','folk','crochet','knit','paisley','tiered','70s|1970s','turquoise','orange','natural fabric','organic cotton','khaki','camel','tan']),
   streetwear: cue(['streetwear','hoodie','baggy','oversized graphic','skate','urban casual','cargo pant']),
 };
 const styleCache = new WeakMap();
@@ -99,11 +99,11 @@ const ABAYA = /\b(abaya|abayas|jilbab|jilbaab|kaftan|caftan|jalabiya|jalabiyah|k
 export const isAbaya = p => ABAYA.test(`${p?.title || ''} ${p?.description || ''}`) && ['dress','outerwear','unknown',undefined,null,''].includes(p?.category);
 
 export const AESTHETIC_SEARCH = {
-  y2k: 'y2k',
-  coquette: 'bow lace ruffle',
+  y2k: 'y2k baggy baby tee',
+  coquette: 'lace floral soft pink',
   '90s_minimalism': 'minimalist tailored',
-  clean_girl: 'neutral basic',
+  clean_girl: 'light neutral basic',
   grunge: 'black grunge',
-  earthy: 'linen',
+  earthy: 'earthy paisley crochet tiered',
   streetwear: 'streetwear oversized',
 };

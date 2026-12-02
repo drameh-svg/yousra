@@ -198,7 +198,8 @@ export function visionProvider() {
 // Re-analysis only refreshes retailer facts (price, stock); it does not spend another vision call.
 // v3: six-aesthetic prompt (Nov 18). v4: rules from the team's labels, focus box, party flag (Nov 24). v5: neckline judged as buttoned; Gemini retries. v6: split sleeves and lace-up fronts are not slits/cut-outs. Bumping re-runs vision once per product when it is next analysed.
 // v7: temporary SigLIP-only aesthetic gate (soft styles). v8: Gemini owns aesthetic filtering again, guided by labeled exemplar images + style descriptions.
-export const VISION_VERSION='v8';
+// v9: refined clean_girl/coquette (no dark colors), earthy (70s/paisley/crochet/tiered), y2k (late-90s/early-2000s cues).
+export const VISION_VERSION='v9';
 export const visionKey=(image,title)=>`vision-${VISION_VERSION}:${hash(`${image}|${String(title||'').toLowerCase()}`)}`;
 export const analysisTtlMs=()=>Number(process.env.ANALYSIS_TTL_HOURS||168)*3600000;
 export const analysisConcurrency=()=>Math.max(1,Math.min(10,Number(process.env.ANALYSIS_CONCURRENCY||5)));
@@ -241,6 +242,7 @@ SHOPPER AESTHETICS (styles) — these ARE used to filter the shopper's feed. Lis
 Definitions:
 ${styleGuideText()}
 Match the garment's overall look to those definitions and to the labeled example photos when present — not the retailer name.
+Hard style rules: never put clean_girl or coquette on dark-colored garments (black, charcoal, espresso, deep navy, deep brown). Coquette needs romantic materials (lace, floral, fluffy/soft textures) when those details are visible. Earthy prefers greens, browns, turquoise, orange, 70s/paisley, crochet/knit, and flowy tiered skirts. Y2K is bold late-90s/early-2000s energy (baggy jeans, baby tees, zip-up hoodies, graphic tees, jorts, racing jackets, chrome/star details, low-rise shapes, maxi denim skirts) — not generic modern basics.
 
 ATTRIBUTE RULES (these match how our team labels):
 - sleeves (tops, dresses, outerwear): sleeveless = no sleeves or only straps; short = ends above the elbow (cap, flutter, t-shirt); elbow = ends at the elbow or between elbow and wrist (3/4); long = reaches the wrist or close to it. Skirts and pants: unknown.

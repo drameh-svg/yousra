@@ -120,7 +120,7 @@
         "streetwear"
       ],
       "occasion": "everyday",
-      "caption": "Not your usual everyday uniform \u2014 oversized plaid, washed tones",
+      "caption": "Not your usual everyday uniform — oversized plaid, washed tones",
       "authorName": "Yusra",
       "image": "/explore/streetwear/09.jpg",
       "pinId": "716635359503597378",
@@ -477,6 +477,146 @@
       "pinUrl": "https://www.pinterest.com/pin/716635359503597688/",
       "board": "explore_y2k",
       "createdAt": "2026-12-03T00:18:00.000Z"
+    },
+    {
+      "id": "explore-earthy-01",
+      "styles": [
+        "earthy"
+      ],
+      "occasion": "everyday",
+      "caption": "Jeans skirt brown",
+      "authorName": "Yusra",
+      "image": "/explore/earthy/01.jpg",
+      "pinId": "716635359503501378",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503501378/",
+      "board": "explore_earthy",
+      "createdAt": "2026-12-03T00:01:00.000Z"
+    },
+    {
+      "id": "explore-earthy-02",
+      "styles": [
+        "earthy"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/earthy/02.jpg",
+      "pinId": "716635359503503296",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503503296/",
+      "board": "explore_earthy",
+      "createdAt": "2026-12-03T00:02:00.000Z"
+    },
+    {
+      "id": "explore-earthy-03",
+      "styles": [
+        "earthy"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/earthy/03.jpg",
+      "pinId": "716635359503597392",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503597392/",
+      "board": "explore_earthy",
+      "createdAt": "2026-12-03T00:03:00.000Z"
+    },
+    {
+      "id": "explore-earthy-04",
+      "styles": [
+        "earthy"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/earthy/04.jpg",
+      "pinId": "716635359503597397",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503597397/",
+      "board": "explore_earthy",
+      "createdAt": "2026-12-03T00:04:00.000Z"
+    },
+    {
+      "id": "explore-earthy-05",
+      "styles": [
+        "earthy"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/earthy/05.jpg",
+      "pinId": "716635359503597408",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503597408/",
+      "board": "explore_earthy",
+      "createdAt": "2026-12-03T00:05:00.000Z"
+    },
+    {
+      "id": "explore-earthy-06",
+      "styles": [
+        "earthy"
+      ],
+      "occasion": "everyday",
+      "caption": "Mix n match motif hijab look",
+      "authorName": "Yusra",
+      "image": "/explore/earthy/06.jpg",
+      "pinId": "716635359503597405",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503597405/",
+      "board": "explore_earthy",
+      "createdAt": "2026-12-03T00:06:00.000Z"
+    },
+    {
+      "id": "explore-earthy-07",
+      "styles": [
+        "earthy"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/earthy/07.jpg",
+      "pinId": "716635359503501350",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503501350/",
+      "board": "explore_earthy",
+      "createdAt": "2026-12-03T00:07:00.000Z"
+    },
+    {
+      "id": "explore-earthy-08",
+      "styles": [
+        "earthy"
+      ],
+      "occasion": "everyday",
+      "caption": "Enchanted goblincore dream — earthy boho cottagecore",
+      "authorName": "Yusra",
+      "image": "/explore/earthy/08.jpg",
+      "pinId": "716635359503597649",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503597649/",
+      "board": "explore_earthy",
+      "createdAt": "2026-12-03T00:08:00.000Z"
+    },
+    {
+      "id": "explore-earthy-09",
+      "styles": [
+        "earthy"
+      ],
+      "occasion": "everyday",
+      "caption": "Matching with the trees",
+      "authorName": "Yusra",
+      "image": "/explore/earthy/09.jpg",
+      "pinId": "716635359503597648",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503597648/",
+      "board": "explore_earthy",
+      "createdAt": "2026-12-03T00:09:00.000Z"
+    },
+    {
+      "id": "explore-earthy-10",
+      "styles": [
+        "earthy"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/earthy/10.jpg",
+      "pinId": "716635359503597647",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503597647/",
+      "board": "explore_earthy",
+      "createdAt": "2026-12-03T00:10:00.000Z"
     }
   ]
 }

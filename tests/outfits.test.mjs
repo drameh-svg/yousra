@@ -51,14 +51,16 @@ test('outfit posts: private until approved, then likeable; reports hide them',as
   await settleBackground();
 });
 
-test('curated localboard pins seed Explore (streetwear + y2k)',async()=>{
+test('curated localboard pins seed Explore (streetwear + y2k + earthy)',async()=>{
   const anon=client(),other=client();
   await other('/auth/signup','POST',{email:'viewer@example.com',password:'test-password-1'});
   const all=(await anon('/outfits')).data.items;
   const street=all.filter(x=>x.styles?.includes('streetwear')&&String(x.id).startsWith('explore-streetwear-'));
   const y2k=all.filter(x=>x.styles?.includes('y2k')&&String(x.id).startsWith('explore-y2k-'));
+  const earthy=all.filter(x=>x.styles?.includes('earthy')&&String(x.id).startsWith('explore-earthy-'));
   assert.ok(street.length>=16,'streetwear board pins are on Explore');
   assert.ok(y2k.length>=18,'y2k board pins are on Explore');
+  assert.ok(earthy.length>=10,'earthy board pins are on Explore');
   const filtered=(await anon('/outfits?style=streetwear')).data.items;
   assert.ok(filtered.length&&filtered.every(x=>x.styles.includes('streetwear')));
   const pin=street[0];
@@ -69,6 +71,8 @@ test('curated localboard pins seed Explore (streetwear + y2k)',async()=>{
   assert.equal(photoRes.status,200);assert.match(photoRes.type,/^image\/jpeg/);
   assert.equal((await other(`/outfits/${pin.id}/like`,'POST',{like:true})).data.likeCount,1);
   assert.equal((await other(`/outfits/${pin.id}`,'DELETE')).status,403,'curated pins are not deletable by shoppers');
+  const earthyImg=await anon(`/outfits/${earthy[0].id}/image`);
+  assert.equal(earthyImg.status,200);assert.match(earthyImg.type,/^image\/jpeg/);
 });
 
 test('short feedback form (v3) is validated and summarised',async()=>{

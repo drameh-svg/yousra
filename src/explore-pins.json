@@ -1,0 +1,622 @@
+{
+  "version": 1,
+  "source": "localboard",
+  "items": [
+    {
+      "id": "explore-streetwear-01",
+      "styles": [
+        "streetwear"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/streetwear/01.jpg",
+      "pinId": "716635359503502547",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503502547/",
+      "board": "explore_streetwear",
+      "createdAt": "2026-12-03T00:01:00.000Z"
+    },
+    {
+      "id": "explore-streetwear-02",
+      "styles": [
+        "streetwear"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/streetwear/02.jpg",
+      "pinId": "716635359503502619",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503502619/",
+      "board": "explore_streetwear",
+      "createdAt": "2026-12-03T00:02:00.000Z"
+    },
+    {
+      "id": "explore-streetwear-03",
+      "styles": [
+        "streetwear"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/streetwear/03.jpg",
+      "pinId": "716635359503502654",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503502654/",
+      "board": "explore_streetwear",
+      "createdAt": "2026-12-03T00:03:00.000Z"
+    },
+    {
+      "id": "explore-streetwear-04",
+      "styles": [
+        "streetwear"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/streetwear/04.jpg",
+      "pinId": "716635359503597467",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503597467/",
+      "board": "explore_streetwear",
+      "createdAt": "2026-12-03T00:04:00.000Z"
+    },
+    {
+      "id": "explore-streetwear-05",
+      "styles": [
+        "streetwear"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/streetwear/05.jpg",
+      "pinId": "716635359503597475",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503597475/",
+      "board": "explore_streetwear",
+      "createdAt": "2026-12-03T00:05:00.000Z"
+    },
+    {
+      "id": "explore-streetwear-06",
+      "styles": [
+        "streetwear"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/streetwear/06.jpg",
+      "pinId": "716635359503502696",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503502696/",
+      "board": "explore_streetwear",
+      "createdAt": "2026-12-03T00:06:00.000Z"
+    },
+    {
+      "id": "explore-streetwear-07",
+      "styles": [
+        "streetwear"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/streetwear/07.jpg",
+      "pinId": "716635359503502318",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503502318/",
+      "board": "explore_streetwear",
+      "createdAt": "2026-12-03T00:07:00.000Z"
+    },
+    {
+      "id": "explore-streetwear-08",
+      "styles": [
+        "streetwear"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/streetwear/08.jpg",
+      "pinId": "716635359503502580",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503502580/",
+      "board": "explore_streetwear",
+      "createdAt": "2026-12-03T00:08:00.000Z"
+    },
+    {
+      "id": "explore-streetwear-09",
+      "styles": [
+        "streetwear"
+      ],
+      "occasion": "everyday",
+      "caption": "Not your usual everyday uniform — oversized plaid, washed tones",
+      "authorName": "Yusra",
+      "image": "/explore/streetwear/09.jpg",
+      "pinId": "716635359503597378",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503597378/",
+      "board": "explore_streetwear",
+      "createdAt": "2026-12-03T00:09:00.000Z"
+    },
+    {
+      "id": "explore-streetwear-10",
+      "styles": [
+        "streetwear"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/streetwear/10.jpg",
+      "pinId": "716635359503597468",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503597468/",
+      "board": "explore_streetwear",
+      "createdAt": "2026-12-03T00:10:00.000Z"
+    },
+    {
+      "id": "explore-streetwear-11",
+      "styles": [
+        "streetwear"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/streetwear/11.jpg",
+      "pinId": "716635359503597472",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503597472/",
+      "board": "explore_streetwear",
+      "createdAt": "2026-12-03T00:11:00.000Z"
+    },
+    {
+      "id": "explore-streetwear-12",
+      "styles": [
+        "streetwear"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/streetwear/12.jpg",
+      "pinId": "716635359503502361",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503502361/",
+      "board": "explore_streetwear",
+      "createdAt": "2026-12-03T00:12:00.000Z"
+    },
+    {
+      "id": "explore-streetwear-13",
+      "styles": [
+        "streetwear"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/streetwear/13.jpg",
+      "pinId": "716635359503502373",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503502373/",
+      "board": "explore_streetwear",
+      "createdAt": "2026-12-03T00:13:00.000Z"
+    },
+    {
+      "id": "explore-streetwear-14",
+      "styles": [
+        "streetwear"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/streetwear/14.jpg",
+      "pinId": "716635359503597460",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503597460/",
+      "board": "explore_streetwear",
+      "createdAt": "2026-12-03T00:14:00.000Z"
+    },
+    {
+      "id": "explore-streetwear-15",
+      "styles": [
+        "streetwear"
+      ],
+      "occasion": "everyday",
+      "caption": "Vintage embroidered sports tee",
+      "authorName": "Yusra",
+      "image": "/explore/streetwear/15.jpg",
+      "pinId": "716635359503502317",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503502317/",
+      "board": "explore_streetwear",
+      "createdAt": "2026-12-03T00:15:00.000Z"
+    },
+    {
+      "id": "explore-streetwear-16",
+      "styles": [
+        "streetwear"
+      ],
+      "occasion": "everyday",
+      "caption": "Streetwear outfits",
+      "authorName": "Yusra",
+      "image": "/explore/streetwear/16.jpg",
+      "pinId": "716635359503502521",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503502521/",
+      "board": "explore_streetwear",
+      "createdAt": "2026-12-03T00:16:00.000Z"
+    },
+    {
+      "id": "explore-y2k-01",
+      "styles": [
+        "y2k"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/y2k/01.jpg",
+      "pinId": "716635359503503076",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503503076/",
+      "board": "explore_y2k",
+      "createdAt": "2026-12-03T00:01:00.000Z"
+    },
+    {
+      "id": "explore-y2k-02",
+      "styles": [
+        "y2k"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/y2k/02.jpg",
+      "pinId": "716635359503503097",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503503097/",
+      "board": "explore_y2k",
+      "createdAt": "2026-12-03T00:02:00.000Z"
+    },
+    {
+      "id": "explore-y2k-03",
+      "styles": [
+        "y2k"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/y2k/03.jpg",
+      "pinId": "716635359503503032",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503503032/",
+      "board": "explore_y2k",
+      "createdAt": "2026-12-03T00:03:00.000Z"
+    },
+    {
+      "id": "explore-y2k-04",
+      "styles": [
+        "y2k"
+      ],
+      "occasion": "eid & events",
+      "caption": "Y2K-inspired Eid outfit",
+      "authorName": "Yusra",
+      "image": "/explore/y2k/04.jpg",
+      "pinId": "716635359503503028",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503503028/",
+      "board": "explore_y2k",
+      "createdAt": "2026-12-03T00:04:00.000Z"
+    },
+    {
+      "id": "explore-y2k-05",
+      "styles": [
+        "y2k"
+      ],
+      "occasion": "everyday",
+      "caption": "Late nights",
+      "authorName": "Yusra",
+      "image": "/explore/y2k/05.jpg",
+      "pinId": "716635359503597455",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503597455/",
+      "board": "explore_y2k",
+      "createdAt": "2026-12-03T00:05:00.000Z"
+    },
+    {
+      "id": "explore-y2k-06",
+      "styles": [
+        "y2k"
+      ],
+      "occasion": "everyday",
+      "caption": "Outfit inspo",
+      "authorName": "Yusra",
+      "image": "/explore/y2k/06.jpg",
+      "pinId": "716635359503380690",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503380690/",
+      "board": "explore_y2k",
+      "createdAt": "2026-12-03T00:06:00.000Z"
+    },
+    {
+      "id": "explore-y2k-07",
+      "styles": [
+        "y2k"
+      ],
+      "occasion": "everyday",
+      "caption": "Hijab girl outfit",
+      "authorName": "Yusra",
+      "image": "/explore/y2k/07.jpg",
+      "pinId": "716635359503503055",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503503055/",
+      "board": "explore_y2k",
+      "createdAt": "2026-12-03T00:07:00.000Z"
+    },
+    {
+      "id": "explore-y2k-08",
+      "styles": [
+        "y2k"
+      ],
+      "occasion": "everyday",
+      "caption": "Summoning the rainbow",
+      "authorName": "Yusra",
+      "image": "/explore/y2k/08.jpg",
+      "pinId": "716635359503380689",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503380689/",
+      "board": "explore_y2k",
+      "createdAt": "2026-12-03T00:08:00.000Z"
+    },
+    {
+      "id": "explore-y2k-09",
+      "styles": [
+        "y2k"
+      ],
+      "occasion": "everyday",
+      "caption": "One of my favorite outfits",
+      "authorName": "Yusra",
+      "image": "/explore/y2k/09.jpg",
+      "pinId": "716635359503597450",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503597450/",
+      "board": "explore_y2k",
+      "createdAt": "2026-12-03T00:09:00.000Z"
+    },
+    {
+      "id": "explore-y2k-10",
+      "styles": [
+        "y2k"
+      ],
+      "occasion": "eid & events",
+      "caption": "Y2K-inspired Eid outfit",
+      "authorName": "Yusra",
+      "image": "/explore/y2k/10.jpg",
+      "pinId": "716635359503380693",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503380693/",
+      "board": "explore_y2k",
+      "createdAt": "2026-12-03T00:10:00.000Z"
+    },
+    {
+      "id": "explore-y2k-11",
+      "styles": [
+        "y2k"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/y2k/11.jpg",
+      "pinId": "716635359503597440",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503597440/",
+      "board": "explore_y2k",
+      "createdAt": "2026-12-03T00:11:00.000Z"
+    },
+    {
+      "id": "explore-y2k-12",
+      "styles": [
+        "y2k"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/y2k/12.jpg",
+      "pinId": "716635359503503196",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503503196/",
+      "board": "explore_y2k",
+      "createdAt": "2026-12-03T00:12:00.000Z"
+    },
+    {
+      "id": "explore-y2k-13",
+      "styles": [
+        "y2k"
+      ],
+      "occasion": "travel",
+      "caption": "Summer beach Y2K ootd",
+      "authorName": "Yusra",
+      "image": "/explore/y2k/13.jpg",
+      "pinId": "716635359503503071",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503503071/",
+      "board": "explore_y2k",
+      "createdAt": "2026-12-03T00:13:00.000Z"
+    },
+    {
+      "id": "explore-y2k-14",
+      "styles": [
+        "y2k"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/y2k/14.jpg",
+      "pinId": "716635359503597465",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503597465/",
+      "board": "explore_y2k",
+      "createdAt": "2026-12-03T00:14:00.000Z"
+    },
+    {
+      "id": "explore-y2k-15",
+      "styles": [
+        "y2k"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/y2k/15.jpg",
+      "pinId": "716635359503503061",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503503061/",
+      "board": "explore_y2k",
+      "createdAt": "2026-12-03T00:15:00.000Z"
+    },
+    {
+      "id": "explore-y2k-16",
+      "styles": [
+        "y2k"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/y2k/16.jpg",
+      "pinId": "716635359503503063",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503503063/",
+      "board": "explore_y2k",
+      "createdAt": "2026-12-03T00:16:00.000Z"
+    },
+    {
+      "id": "explore-y2k-17",
+      "styles": [
+        "y2k"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/y2k/17.jpg",
+      "pinId": "716635359503597689",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503597689/",
+      "board": "explore_y2k",
+      "createdAt": "2026-12-03T00:17:00.000Z"
+    },
+    {
+      "id": "explore-y2k-18",
+      "styles": [
+        "y2k"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/y2k/18.jpg",
+      "pinId": "716635359503597688",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503597688/",
+      "board": "explore_y2k",
+      "createdAt": "2026-12-03T00:18:00.000Z"
+    },
+    {
+      "id": "explore-earthy-01",
+      "styles": [
+        "earthy"
+      ],
+      "occasion": "everyday",
+      "caption": "Jeans skirt brown",
+      "authorName": "Yusra",
+      "image": "/explore/earthy/01.jpg",
+      "pinId": "716635359503501378",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503501378/",
+      "board": "explore_earthy",
+      "createdAt": "2026-12-03T00:01:00.000Z"
+    },
+    {
+      "id": "explore-earthy-02",
+      "styles": [
+        "earthy"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/earthy/02.jpg",
+      "pinId": "716635359503503296",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503503296/",
+      "board": "explore_earthy",
+      "createdAt": "2026-12-03T00:02:00.000Z"
+    },
+    {
+      "id": "explore-earthy-03",
+      "styles": [
+        "earthy"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/earthy/03.jpg",
+      "pinId": "716635359503597392",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503597392/",
+      "board": "explore_earthy",
+      "createdAt": "2026-12-03T00:03:00.000Z"
+    },
+    {
+      "id": "explore-earthy-04",
+      "styles": [
+        "earthy"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/earthy/04.jpg",
+      "pinId": "716635359503597397",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503597397/",
+      "board": "explore_earthy",
+      "createdAt": "2026-12-03T00:04:00.000Z"
+    },
+    {
+      "id": "explore-earthy-05",
+      "styles": [
+        "earthy"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/earthy/05.jpg",
+      "pinId": "716635359503597408",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503597408/",
+      "board": "explore_earthy",
+      "createdAt": "2026-12-03T00:05:00.000Z"
+    },
+    {
+      "id": "explore-earthy-06",
+      "styles": [
+        "earthy"
+      ],
+      "occasion": "everyday",
+      "caption": "Mix n match motif hijab look",
+      "authorName": "Yusra",
+      "image": "/explore/earthy/06.jpg",
+      "pinId": "716635359503597405",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503597405/",
+      "board": "explore_earthy",
+      "createdAt": "2026-12-03T00:06:00.000Z"
+    },
+    {
+      "id": "explore-earthy-07",
+      "styles": [
+        "earthy"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/earthy/07.jpg",
+      "pinId": "716635359503501350",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503501350/",
+      "board": "explore_earthy",
+      "createdAt": "2026-12-03T00:07:00.000Z"
+    },
+    {
+      "id": "explore-earthy-08",
+      "styles": [
+        "earthy"
+      ],
+      "occasion": "everyday",
+      "caption": "Enchanted goblincore dream — earthy boho cottagecore",
+      "authorName": "Yusra",
+      "image": "/explore/earthy/08.jpg",
+      "pinId": "716635359503597649",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503597649/",
+      "board": "explore_earthy",
+      "createdAt": "2026-12-03T00:08:00.000Z"
+    },
+    {
+      "id": "explore-earthy-09",
+      "styles": [
+        "earthy"
+      ],
+      "occasion": "everyday",
+      "caption": "Matching with the trees",
+      "authorName": "Yusra",
+      "image": "/explore/earthy/09.jpg",
+      "pinId": "716635359503597648",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503597648/",
+      "board": "explore_earthy",
+      "createdAt": "2026-12-03T00:09:00.000Z"
+    },
+    {
+      "id": "explore-earthy-10",
+      "styles": [
+        "earthy"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/earthy/10.jpg",
+      "pinId": "716635359503597647",
+      "pinUrl": "https://www.pinterest.com/pin/716635359503597647/",
+      "board": "explore_earthy",
+      "createdAt": "2026-12-03T00:10:00.000Z"
+    }
+  ]
+}

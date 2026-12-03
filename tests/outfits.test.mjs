@@ -10,9 +10,10 @@ process.env.LOCAL_DB_PATH=join(await mkdtemp(join(tmpdir(),'yousra-outfits-')),'
 const {handle}=await import('../src/api.mjs');
 const {similarProducts}=await import('../src/outfits.mjs');
 const {settleBackground}=await import('../src/background.mjs');
-// 1x1 PNG.
-const photo='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4/58BAAT/Af9N1T6FAAAAAElFTkSuQmCC';
+// Tiny JPEG sharp can re-encode (the old 1x1 PNG fixture fails libpng in this environment).
+const photo='data:image/jpeg;base64,/9j/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAACAAIDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAf/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAABP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AKWAAc//2Q==';
 const client=()=>{let jar='';return async(path,method='GET',data)=>{const r=await handle(new Request('http://localhost:3000/api'+path,{method,headers:{cookie:jar,...(method!=='GET'?{'content-type':'application/json',origin:'http://localhost:3000'}:{})},...(data!==undefined?{body:JSON.stringify(data)}:{})}));const set=r.headers.getSetCookie();if(set.length)jar=set.map(x=>x.split(';')[0]).join('; ');return {status:r.status,type:r.headers.get('content-type'),data:r.headers.get('content-type')?.includes('json')?await r.json():null};};};
+const community=x=>!String(x.id).startsWith('explore-');
 
 test('similar products: category, colour and words decide; coverage rules filter',()=>{
   const base={image:'x',attributes:{},evidence:{},confidence:0.9};
@@ -33,7 +34,7 @@ test('outfit posts: private until approved, then likeable; reports hide them',as
   assert.equal((await other(`/outfits/${id}`)).status,404,'pending is private');
   assert.equal((await anon(`/outfits/${id}/image`)).status,404);
   assert.ok((await ana('/outfits')).data.items.some(x=>x.id===id),'author sees her own pending post');
-  assert.equal((await other('/outfits')).data.items.length,0);
+  assert.equal((await other('/outfits')).data.items.filter(community).length,0,'pending community post stays private');
   const own=await ana(`/outfits/${id}`);assert.deepEqual(own.data.styles,['earthy']);assert.equal(own.data.tagged[0].url,null,'unsafe link dropped');
   assert.equal((await ana(`/admin/outfits`)).status,403);
   assert.equal((await team('/admin/outfits')).data.items.length,1);
@@ -41,13 +42,37 @@ test('outfit posts: private until approved, then likeable; reports hide them',as
   assert.equal((await anon(`/outfits/${id}`)).status,200,'approved is public');
   const img=await anon(`/outfits/${id}/image`);assert.equal(img.status,200);assert.match(img.type,/^image\/(jpeg|png)$/);
   assert.equal((await other(`/outfits/${id}/like`,'POST',{like:true})).data.likeCount,1);
-  assert.equal((await other('/outfits')).data.items[0].liked,true);
+  assert.equal((await other('/outfits')).data.items.find(x=>x.id===id)?.liked,true);
   await other(`/outfits/${id}/report`,'POST',{reason:'not an outfit'});await team(`/outfits/${id}/report`,'POST',{reason:'x'});
-  assert.equal((await anon('/outfits')).data.items.length,0,'two reports hide it');
+  assert.equal((await anon('/outfits')).data.items.filter(community).length,0,'two reports hide community post');
   assert.equal((await other(`/outfits/${id}`,'DELETE')).status,404,'only the author or team can delete');
   assert.equal((await ana(`/outfits/${id}`,'DELETE')).status,200);
   const teamPost=await team('/outfits','POST',{image:photo,consent:true});assert.equal(teamPost.data.post.status,'approved','team posts skip review');
   await settleBackground();
+});
+
+test('curated localboard pins seed Explore (streetwear + y2k + earthy)',async()=>{
+  const anon=client(),other=client();
+  await other('/auth/signup','POST',{email:'viewer@example.com',password:'test-password-1'});
+  const all=(await anon('/outfits')).data.items;
+  const street=all.filter(x=>x.styles?.includes('streetwear')&&String(x.id).startsWith('explore-streetwear-'));
+  const y2k=all.filter(x=>x.styles?.includes('y2k')&&String(x.id).startsWith('explore-y2k-'));
+  const earthy=all.filter(x=>x.styles?.includes('earthy')&&String(x.id).startsWith('explore-earthy-'));
+  assert.ok(street.length>=16,'streetwear board pins are on Explore');
+  assert.ok(y2k.length>=18,'y2k board pins are on Explore');
+  assert.ok(earthy.length>=10,'earthy board pins are on Explore');
+  const filtered=(await anon('/outfits?style=streetwear')).data.items;
+  assert.ok(filtered.length&&filtered.every(x=>x.styles.includes('streetwear')));
+  const pin=street[0];
+  const detail=await anon(`/outfits/${pin.id}`);
+  assert.equal(detail.status,200);
+  assert.equal(detail.data.status,'approved');
+  const photoRes=await anon(`/outfits/${pin.id}/image`);
+  assert.equal(photoRes.status,200);assert.match(photoRes.type,/^image\/jpeg/);
+  assert.equal((await other(`/outfits/${pin.id}/like`,'POST',{like:true})).data.likeCount,1);
+  assert.equal((await other(`/outfits/${pin.id}`,'DELETE')).status,403,'curated pins are not deletable by shoppers');
+  const earthyImg=await anon(`/outfits/${earthy[0].id}/image`);
+  assert.equal(earthyImg.status,200);assert.match(earthyImg.type,/^image\/jpeg/);
 });
 
 test('short feedback form (v3) is validated and summarised',async()=>{

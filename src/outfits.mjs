@@ -9,6 +9,7 @@ import { categories, modestyMatch } from './preferences.mjs';
 import { AESTHETICS, colorFamilies, productAesthetics } from './taxonomy.mjs';
 import { shareName, personId, ensurePerson } from './collections.mjs';
 import { hash, HttpError, id as newId, now, safeUrl, text } from './util.mjs';
+import { ensureExplorePins, explorePinById, isCuratedOutfitId, readExplorePinImage } from './explore-pins.mjs';
 
 export const OCCASIONS = ['everyday','uni & work','eid & events','wedding guest','travel','active'];
 const IMAGE_TYPES = ['image/jpeg','image/png','image/webp'];
@@ -120,6 +121,7 @@ export function postCard(post, viewer, isOwner = post.owner === viewer?.id) {
 export const likeKey = userId => hash(`like:${userId}`).slice(0, 16);
 // owners: only these authors (the Following tab); liked: only outfits the viewer liked (Saved → Liked outfits).
 export async function listOutfits(viewer, { style = '', occasion = '', mine = false, owners = null, liked = false } = {}) {
+  await ensureExplorePins();
   const all = await store.list('outfit_post', undefined, 2000);
   const mineOnly = mine || owners || liked ? false : true;
   return all.filter(p => (mine ? p.owner === viewer?.id : (p.status === 'approved' || (mineOnly && p.owner === viewer?.id))) && !p.hidden)
@@ -128,15 +130,24 @@ export async function listOutfits(viewer, { style = '', occasion = '', mine = fa
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 200).map(p => postCard(p, viewer));
 }
 export async function getOutfit(postId, viewer, { admin = false, catalog = [], prefs = null } = {}) {
+  await ensureExplorePins();
   const post = await store.get('outfit_post', postId);
   if (!canSee(post, viewer, admin) || (post.hidden && !admin && post.owner !== viewer?.id)) throw new HttpError(404, 'Outfit not found');
   const pieces = (post.pieces || []).map(piece => ({ ...piece, products: piece.category === 'hijab' ? [] : similarProducts(piece, catalog, prefs, 4),
     searchUrl: `/search/results?q=${encodeURIComponent(piece.query)}` }));
-  return { ...postCard(post, viewer), tagged: post.tagged || [], pieces };
+  return { ...postCard(post, viewer), tagged: post.tagged || [], pieces, pinUrl: post.pinUrl || null };
 }
 export async function outfitImage(postId, viewer, admin) {
+  await ensureExplorePins();
   const post = await store.get('outfit_post', postId);
   if (!canSee(post, viewer, admin)) return new Response(null, { status: 404 });
+  // Curated localboard pins: serve the file from public/ instead of a stored upload.
+  if (post.curated || isCuratedOutfitId(postId)) {
+    const pin = explorePinById.get(postId);
+    const file = pin ? await readExplorePinImage(pin) : null;
+    if (!file?.bytes) return new Response(null, { status: 404 });
+    return new Response(file.bytes, { headers: { 'content-type': file.mime, 'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff' } });
+  }
   const img = await store.get('outfit_image', postId);
   if (!img) return new Response(null, { status: 404 });
   return new Response(Buffer.from(img.data, 'base64'), { headers: { 'content-type': img.mime, 'cache-control': post.status === 'approved' ? 'public, max-age=86400' : 'private, no-store', 'x-content-type-options': 'nosniff' } });
@@ -165,8 +176,12 @@ export async function reportOutfit(postId, account, reason) {
   return { ok: true };
 }
 export async function deleteOutfit(postId, account, admin) {
+  await ensureExplorePins();
   const post = await store.get('outfit_post', postId);
-  if (!post || (post.owner !== account?.id && !admin)) throw new HttpError(404, 'Outfit not found');
+  if (!post) throw new HttpError(404, 'Outfit not found');
+  // Curated Explore pins stay for everyone; only the team can remove them from the store.
+  if ((post.curated || isCuratedOutfitId(postId)) && !admin) throw new HttpError(403, 'Curated outfits stay on Explore');
+  if (post.owner !== account?.id && !admin) throw new HttpError(404, 'Outfit not found');
   await store.remove('outfit_post', postId, post.owner); await store.remove('outfit_image', postId, post.owner);
   return { ok: true };
 }

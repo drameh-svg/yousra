@@ -48,11 +48,13 @@ export function explorePinProduct(pin) {
   const url = safeUrl(pin.shopUrl) || pin.shopUrl;
   const title = String(pin.title || 'Explore look').slice(0, 200);
   const image = isLocalExploreImage(pin.image) ? pin.image : null;
+  const description = String(pin.description || '').trim()
+    || 'Explore look — photo from the team board. Shop link goes to a similar piece at the retailer, not this exact listing.';
   return {
     id: pin.productId || `product-${pin.id}`,
     url,
     title,
-    description: 'Explore look — photo from the team board. Shop link goes to a similar piece at the retailer, not this exact listing.',
+    description: description.slice(0, 2000),
     store: pin.shopStore || host(url),
     brand: '',
     price: null,

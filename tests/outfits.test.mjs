@@ -61,9 +61,15 @@ test('curated localboard pins seed Explore (streetwear + y2k + earthy)',async()=
   const street=all.filter(x=>x.styles?.includes('streetwear')&&String(x.id).startsWith('explore-streetwear-'));
   const y2k=all.filter(x=>x.styles?.includes('y2k')&&String(x.id).startsWith('explore-y2k-'));
   const earthy=all.filter(x=>x.styles?.includes('earthy')&&String(x.id).startsWith('explore-earthy-'));
+  const coquette=all.filter(x=>String(x.id).startsWith('explore-coquette-'));
   assert.ok(street.length>=16,'streetwear board pins are on Explore');
   assert.ok(y2k.length>=18,'y2k board pins are on Explore');
   assert.ok(earthy.length>=10,'earthy board pins are on Explore');
+  assert.ok(coquette.length>=19,'attachment coquette looks are on Explore');
+  const coq=await anon(`/outfits/${coquette[0].id}`);
+  assert.equal(coq.status,200);
+  assert.ok(coq.data.pieces?.[0]?.products?.[0]?.description,'pre-described listing text is present');
+  assert.ok(coq.data.pieces[0].products[0].shopAvailable);
   assert.ok(street[0].image.startsWith('/explore/streetwear/'),'curated cards use public image URLs');
   const filtered=(await anon('/outfits?style=streetwear')).data.items;
   assert.ok(filtered.length&&filtered.every(x=>x.styles.includes('streetwear')));

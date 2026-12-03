@@ -2,6 +2,7 @@ import { DEFAULT_FEED_BRANDS, CATEGORY_NOUNS, feedSearch, brandSearch, starterSe
 import { hiddenForEveryone } from './shop-filter.mjs';
 import {checkAvailability,displayable} from './stock.mjs';
 import {curatedProducts} from './curated.mjs';
+import { alwaysIncludeForFeed, ensureAlwaysListings, withAlwaysListings } from './always-listings.mjs';
 import {store} from './store.mjs';
 import {discover,analyzeStored,analysisConcurrency} from './discovery.mjs';
 import {discoveryProvider} from './claude.mjs';
@@ -17,8 +18,10 @@ export const feedInteractions=lib=>Object.entries(lib.reactions).map(([productId
 // The catalog is read once and reused for a few seconds, instead of 3-5 full reads per feed request.
 let catalog=null;
 async function products({fresh=false}={}){
+  await ensureAlwaysListings();
   if(fresh||!catalog||Date.now()-catalog.at>Number(process.env.CATALOG_CACHE_MS??15000))catalog={at:Date.now(),list:await store.list('product')};
-  const all=catalog.list;return config().demo?[...new Map([...sampleProducts,...all].map(p=>[p.id,p])).values()]:all.filter(p=>!p.demo);
+  const all=withAlwaysListings(catalog.list);
+  return config().demo?[...new Map([...sampleProducts,...all].map(p=>[p.id,p])).values()]:all.filter(p=>!p.demo||p.alwaysInclude);
 }
 function remember(updated){if(!catalog)return;const byId=new Map(catalog.list.map(p=>[p.id,p]));for(const p of updated)byId.set(p.id,p);catalog={...catalog,list:[...byId.values()]};}
 export const forgetCatalog=()=>{catalog=null;};
@@ -139,6 +142,12 @@ export async function createFeed(profile,lib,filters={}){
     if(items&&items.length<12)items=null;
   }
   items??=eligible(await products(),profile,lib,filters);
+  // Team spreadsheet listings always lead the feed (when they have images and pass filters).
+  const pinned=eligible(alwaysIncludeForFeed(await products(), filters.style || ''),profile,lib,filters);
+  if(pinned.length){
+    const rest=items.filter(p=>!pinned.some(a=>a.id===p.id));
+    items=[...pinned,...rest];
+  }
   const session={id:id(),owner:profile.id,filters,productIds:items.map(x=>x.id),round:0,pending:[],processed:0,version:0,lockedAt:0,stopped:config().demo,warnings:[],createdAt:now(),source};
   await store.put('feed',session.id,session,profile.id);
   // Start the first search now, so it is usually done by the time the page asks for more.

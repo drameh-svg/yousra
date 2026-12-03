@@ -95,7 +95,8 @@ test('new shoppers open on the saved starter pool; returning shoppers open on th
   const second=(await a('/feed?limit=12')).data;
   assert.equal((await store.get('feed',second.feedId)).source,'saved');
   const seenFirst=new Set(first.items.map(x=>x.id));
-  assert.ok(second.items.slice(0,6).every(x=>!seenFirst.has(x.id)),'opens on pieces she has not seen yet');
+  const fresh=second.items.filter(x=>!String(x.id).startsWith('always-'));
+  assert.ok(fresh.slice(0,6).every(x=>!seenFirst.has(x.id)),'opens on pieces she has not seen yet (beyond pinned team listings)');
   const filtered=(await a('/feed?category=Abayas')).data;
   assert.equal((await store.get('feed',filtered.feedId)).source,'catalog','filtered feeds rank the whole catalogue');
   await settleBackground();

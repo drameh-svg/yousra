@@ -64,8 +64,8 @@ test('end-to-end: account gating, onboarding, collections, search, click trackin
  assert.equal((await a('/feed')).status,409);
  assert.equal((await a('/profile','PUT',{swipes:swipes.slice(1),completeOnboarding:true,preferences:defaultPreferences()})).status,400);
  assert.equal((await a('/profile','PUT',{swipes,completeOnboarding:true,preferences:defaultPreferences()})).status,200);
- const feed=await a('/feed');assert.equal(feed.status,200);assert.equal(feed.data.items.length,15);
- const productId=feed.data.items[0].id;
+ const feed=await a('/feed');assert.equal(feed.status,200);assert.ok(feed.data.items.length>=15,'sample catalog plus team always-listings');assert.ok(feed.data.items.some(x=>String(x.id).startsWith('always-')),'spreadsheet listings lead the feed');
+ const productId=feed.data.items.find(x=>x.demo||String(x.id).startsWith('sample-')).id;
  const liked=await a(`/products/${productId}/reaction`,'POST',{action:'like'});assert.equal(liked.data.collections.find(x=>x.id==='likes').productIds.includes(productId),true);
  await a(`/products/${productId}/reaction`,'POST',{action:'dislike'});
  assert.equal((await a('/feed')).data.items.some(x=>x.id===productId),false);
@@ -75,7 +75,8 @@ test('end-to-end: account gating, onboarding, collections, search, click trackin
  assert.equal((await a('/collections/likes','DELETE',{})).status,400);
  const search=await a('/search','POST',{query:'dress',filters:{}});assert.equal(search.status,201);assert.equal(search.data.demo,true);
  assert.ok((await a('/search/suggestions')).data.recent.includes('dress'));
- await store.put('product',productId,{...feed.data.items[0],url:'https://retailer.example/products/sample-reference'});
+ const sampleCard=feed.data.items.find(x=>x.id===productId);
+ await store.put('product',productId,{...sampleCard,demo:true,url:'https://retailer.example/products/sample-reference'});
  const out=await a(`/products/${productId}/outbound?surface=card`);assert.equal(out.status,302);assert.ok(out.headers.get('location').startsWith('https://'));
  const metrics=await a('/metrics');assert.equal(metrics.data.clicks,0);assert.equal(metrics.data.sampleClicks,1);
  assert.equal((await a('/admin/metrics')).status,403);
@@ -188,19 +189,24 @@ test('strict stock mode: live feed expands with indexed images, deduplicates pro
   await a('/auth/signup','POST',{email:'live-feed@example.com',password:'test-password-5'});
   await a('/profile','PUT',{swipes,completeOnboarding:true,preferences:defaultPreferences()});
   const initial=(await a('/feed')).data;
-  assert.equal(initial.items.length,0);assert.equal(initial.canDiscover,true);
+  const pinned=initial.items.filter(x=>String(x.id).startsWith('always-'));
+  assert.ok(pinned.length>=1,'team spreadsheet listings stay in the feed even under strict stock');
+  assert.equal(initial.items.filter(x=>!String(x.id).startsWith('always-')).length,0,'no unverified discovery yet');
+  assert.equal(initial.canDiscover,true);
   const unverified=(await a(`/feed/${initial.feedId}/advance`,'POST',{})).data;
-  assert.equal(unverified.items.length,0,'Unverified stock must never be displayed');
+  assert.equal(unverified.items.filter(x=>!String(x.id).startsWith('always-')).length,0,'Unverified stock must never be displayed');
   for(const p of await store.list('product'))if(p.store==='retailer.invalid')await store.put('product',p.id,{...p,availability:'in_stock',availabilityCheckedAt:new Date().toISOString(),analyzedAt:new Date().toISOString()});
   const first=(await a(`/feed/${initial.feedId}`)).data;
-  assert.equal(first.items.length,2);assert.ok(first.items.every(x=>x.image.startsWith('/api/products/')));
-  for(const x of first.items){const raw=await store.get('product',x.id);await store.put('product',x.id,{...raw,analyzedAt:new Date().toISOString()});}
+  const liveFirst=first.items.filter(x=>!String(x.id).startsWith('always-'));
+  assert.equal(liveFirst.length,2);assert.ok(liveFirst.every(x=>x.image.startsWith('/api/products/')));
+  for(const x of liveFirst){const raw=await store.get('product',x.id);await store.put('product',x.id,{...raw,analyzedAt:new Date().toISOString()});}
   // One advance = one search round now (photo checks run in the background instead of taking their own advance).
   await a(`/feed/${initial.feedId}/advance?offset=${first.cursorEnd}`,'POST',{});
   for(const p of await store.list('product'))if(p.store==='retailer.invalid')await store.put('product',p.id,{...p,availability:'in_stock',availabilityCheckedAt:new Date().toISOString(),analyzedAt:new Date().toISOString()});
   const next=(await a(`/feed/${initial.feedId}?offset=${first.cursorEnd}`)).data;
-  assert.equal(next.items.length,1);assert.ok(first.items.every(p=>p.id!==next.items[0].id));
-  const raw=await store.get('product',next.items[0].id);await store.put('product',raw.id,{...raw,analyzedAt:new Date().toISOString()});
+  const liveNext=next.items.filter(x=>!String(x.id).startsWith('always-'));
+  assert.equal(liveNext.length,1);assert.ok(liveFirst.every(p=>p.id!==liveNext[0].id));
+  const raw=await store.get('product',liveNext[0].id);await store.put('product',raw.id,{...raw,analyzedAt:new Date().toISOString()});
   await a(`/feed/${initial.feedId}/advance?offset=${next.cursorEnd}`,'POST',{});
   process.env.SERPER_DAILY_LIMIT='0';process.env.SERPER_LIMIT_FLOOR='false';
   const stopped=(await a(`/feed/${initial.feedId}/advance?offset=${next.cursorEnd}`,'POST',{})).data;

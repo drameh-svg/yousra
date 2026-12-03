@@ -20,7 +20,7 @@ let catalog=null;
 async function products({fresh=false}={}){
   await ensureAlwaysListings();
   if(fresh||!catalog||Date.now()-catalog.at>Number(process.env.CATALOG_CACHE_MS??15000))catalog={at:Date.now(),list:await store.list('product')};
-  const all=withAlwaysListings(catalog.list);
+  const all=withAlwaysListings(catalog.list).filter(p=>!p.explorePin);
   return config().demo?[...new Map([...sampleProducts,...all].map(p=>[p.id,p])).values()]:all.filter(p=>!p.demo||p.alwaysInclude);
 }
 function remember(updated){if(!catalog)return;const byId=new Map(catalog.list.map(p=>[p.id,p]));for(const p of updated)byId.set(p.id,p);catalog={...catalog,list:[...byId.values()]};}

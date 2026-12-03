@@ -194,17 +194,18 @@ test('strict stock mode: live feed expands with indexed images, deduplicates pro
   assert.equal(initial.items.filter(x=>!String(x.id).startsWith('always-')).length,0,'no unverified discovery yet');
   assert.equal(initial.canDiscover,true);
   const unverified=(await a(`/feed/${initial.feedId}/advance`,'POST',{})).data;
-  assert.equal(unverified.items.filter(x=>!String(x.id).startsWith('always-')).length,0,'Unverified stock must never be displayed');
+  const live=items=>items.filter(x=>!String(x.id).startsWith('always-')&&!x.explorePin&&!String(x.id).startsWith('product-explore-'));
+  assert.equal(live(unverified.items).length,0,'Unverified stock must never be displayed');
   for(const p of await store.list('product'))if(p.store==='retailer.invalid')await store.put('product',p.id,{...p,availability:'in_stock',availabilityCheckedAt:new Date().toISOString(),analyzedAt:new Date().toISOString()});
   const first=(await a(`/feed/${initial.feedId}`)).data;
-  const liveFirst=first.items.filter(x=>!String(x.id).startsWith('always-'));
+  const liveFirst=live(first.items);
   assert.equal(liveFirst.length,2);assert.ok(liveFirst.every(x=>x.image.startsWith('/api/products/')));
   for(const x of liveFirst){const raw=await store.get('product',x.id);await store.put('product',x.id,{...raw,analyzedAt:new Date().toISOString()});}
   // One advance = one search round now (photo checks run in the background instead of taking their own advance).
   await a(`/feed/${initial.feedId}/advance?offset=${first.cursorEnd}`,'POST',{});
   for(const p of await store.list('product'))if(p.store==='retailer.invalid')await store.put('product',p.id,{...p,availability:'in_stock',availabilityCheckedAt:new Date().toISOString(),analyzedAt:new Date().toISOString()});
   const next=(await a(`/feed/${initial.feedId}?offset=${first.cursorEnd}`)).data;
-  const liveNext=next.items.filter(x=>!String(x.id).startsWith('always-'));
+  const liveNext=live(next.items);
   assert.equal(liveNext.length,1);assert.ok(liveFirst.every(p=>p.id!==liveNext[0].id));
   const raw=await store.get('product',liveNext[0].id);await store.put('product',raw.id,{...raw,analyzedAt:new Date().toISOString()});
   await a(`/feed/${initial.feedId}/advance?offset=${next.cursorEnd}`,'POST',{});
@@ -257,7 +258,7 @@ test('short adaptive onboarding saves explicit preferences and rejects invalid v
 
 test('purchase links reject retailer homepages, categories, social references and malformed URLs',()=>{
  for(const url of ['https://example.com','https://example.com/en-us','https://example.com/collections/dresses','https://example.com/women','https://instagram.com/p/garment','javascript:alert(1)','https://example.com/search?q=dress'])assert.equal(isProductUrl(url),false,url);
- for(const url of ['https://example.com/products/blue-skirt?variant=123','https://amazon.com/dp/B1234','https://example.com/item/123','https://hm.com/productpage.123.html'])assert.equal(isProductUrl(url),true,url);
+ for(const url of ['https://example.com/products/blue-skirt?variant=123','https://amazon.com/dp/B1234','https://example.com/item/123','https://hm.com/productpage.123.html','https://www.urbanoutfitters.com/shop/graphic-hoodie','https://www.freepeople.com/shop/linen-maxi-skirt/'])assert.equal(isProductUrl(url),true,url);
  assert.equal(discoveryCandidates([{shopping:[{title:'Long sleeve dress',link:'https://example.com',imageUrl:'https://example.com/a.jpg'}]}]).length,0);
 });
 test('similar products follow the clicked category, shape and fabric; unknown facts never count',()=>{

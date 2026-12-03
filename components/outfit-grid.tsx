@@ -18,7 +18,7 @@ export function OutfitGrid({items,setItems,onError,showAuthor=true}:{items:Outfi
    {o.status!=='approved'?<span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] text-stone-700">{o.status==='rejected'?'Not approved':'Waiting for review'}</span>:null}</div></Link>
   <div className="flex items-center justify-between gap-2 px-3 py-2.5"><div className="min-w-0">
     {showAuthor?(o.authorId?<Link href={`/people/${o.authorId}`} className="block truncate text-xs font-medium text-stone-800 hover:underline">{o.authorName}</Link>:<p className="truncate text-xs font-medium text-stone-800">{o.authorName}</p>):null}
-    <p className="truncate text-[11px] text-stone-400">{o.pieceCount?`${o.pieceCount} pieces to shop`:o.detection==='pending'?'Finding pieces…':(o.caption||'Outfit')}</p></div>
+    <p className="truncate text-[11px] text-stone-400">{o.pieceCount?`Shop similar` :o.detection==='pending'?'Finding pieces…':(o.caption||'Outfit')}</p></div>
    <button aria-label={o.liked?'Unlike':'Like'} onClick={()=>void like(o)} disabled={o.status!=='approved'} className="flex shrink-0 items-center gap-1 text-xs text-stone-500 disabled:opacity-30"><Heart size={15} className={o.liked?'fill-[#C0504D] text-[#C0504D]':''}/>{o.likeCount||''}</button></div>
  </div>)}</div>;
 }

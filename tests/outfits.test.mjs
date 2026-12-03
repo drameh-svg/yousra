@@ -52,8 +52,11 @@ test('outfit posts: private until approved, then likeable; reports hide them',as
 });
 
 test('curated localboard pins seed Explore (streetwear + y2k + earthy)',async()=>{
+  const {defaultPreferences}=await import('../src/preferences.mjs');
   const anon=client(),other=client();
   await other('/auth/signup','POST',{email:'viewer@example.com',password:'test-password-1'});
+  const swipes=Array.from({length:15},(_,i)=>({id:`onboard-${i+1}`,like:i%2===0}));
+  await other('/profile','PUT',{swipes,completeOnboarding:true,preferences:defaultPreferences()});
   const all=(await anon('/outfits')).data.items;
   const street=all.filter(x=>x.styles?.includes('streetwear')&&String(x.id).startsWith('explore-streetwear-'));
   const y2k=all.filter(x=>x.styles?.includes('y2k')&&String(x.id).startsWith('explore-y2k-'));
@@ -69,6 +72,18 @@ test('curated localboard pins seed Explore (streetwear + y2k + earthy)',async()=
   assert.equal(detail.status,200);
   assert.equal(detail.data.status,'approved');
   assert.ok(detail.data.image.startsWith('/explore/'));
+  assert.ok(detail.data.pieceCount>=1,'curated pins are shoppable');
+  assert.ok(detail.data.pieces?.length>=1);
+  const shop=detail.data.pieces[0].products[0];
+  assert.ok(shop,'pin photo is exposed as a product card');
+  assert.ok(String(shop.id).startsWith('product-explore-'));
+  assert.ok(shop.image.startsWith('/explore/'),'product card uses the localboard photo');
+  assert.equal(shop.shopAvailable,true,'shop link is a real retailer product page');
+  assert.ok(shop.sourceUrl.startsWith('https://'));
+  assert.ok(detail.data.tagged?.some(t=>t.url),'tagged shop link present');
+  const productPage=await other(`/products/${shop.id}`);
+  assert.equal(productPage.status,200);
+  assert.ok(productPage.data.product.image.startsWith('/explore/'));
   const photoRes=await anon(`/outfits/${pin.id}/image`);
   assert.equal(photoRes.status,200);assert.match(photoRes.type,/^image\/jpeg/);
   assert.equal((await other(`/outfits/${pin.id}/like`,'POST',{like:true})).data.likeCount,1);

@@ -47,7 +47,7 @@ export default function OutfitPage(){
    </div>
 
    <div><h1 style={serif} className="mb-1 text-3xl text-[#352D27]">Recreate the look</h1>
-    <p className="mb-6 text-sm text-stone-500">{look.detection==='pending'?'Finding each piece in the photo…':look.pieces.length?'Similar pieces for each part of the outfit, filtered to your coverage settings when you’re signed in.':'We couldn’t pick out the pieces in this photo.'}</p>
+    <p className="mb-6 text-sm text-stone-500">{look.detection==='pending'?'Finding each piece in the photo…':look.pieces.length?'Shop a similar piece — the photo is the look; the link goes to a retailer with something close.':'We couldn’t pick out the pieces in this photo.'}</p>
     <div className="space-y-8">{look.pieces.map((p,i)=><section key={i}>
      <div className="mb-3 flex items-end justify-between gap-2"><h2 className="text-base font-medium capitalize text-stone-800">{p.label}</h2><Link href={p.searchUrl} className="inline-flex shrink-0 items-center gap-1 text-xs text-stone-500 underline"><Search size={12}/>More like this</Link></div>
      {p.products.length?<div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{p.products.map(x=><ProductCard key={x.id} product={toCard(x)}/>)}</div>

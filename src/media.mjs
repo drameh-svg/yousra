@@ -1,4 +1,9 @@
+import { readFile } from 'node:fs/promises';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {external} from './network.mjs';
+import { isLocalExploreImage } from './explore-pins.mjs';
+const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..');
 const cache=new Map(),pending=new Map();
 // Only catalog-controlled image URLs are accepted; callers cannot supply an arbitrary URL.
 // Zoom the main photo onto the sale garment (Gemini's focus box), so a skirt styled with a bra top shows as
@@ -24,6 +29,15 @@ async function cropToFocus(bytes,focus){
 export async function productImage(product,index=0,{full=false}={}){
  const urls=[...new Set([...(product.images||[]),product.image,product.thumbnail].filter(Boolean))];
  const selected=urls[index]?[urls[index],...urls.filter((_,i)=>i!==index)]:urls;
+ // Explore localboard photos live under public/explore — serve from disk (no external fetch).
+ const local=selected.find(u=>product.localImage||isLocalExploreImage(u));
+ if(local){
+  try{
+   const rel=String(local).replace(/^\//,'');
+   const bytes=await readFile(join(ROOT,'public',rel));
+   return new Response(bytes,{headers:{'content-type':'image/jpeg','cache-control':'public, max-age=86400','x-content-type-options':'nosniff'}});
+  }catch{return new Response(null,{status:404,headers:{'cache-control':'no-store'}});}
+ }
  const crop=index===0&&!full&&!!product.focus;
  const key=`${product.id}:${index}:${crop?'crop:':''}${selected.join('|')}`;
  let value=cache.get(key);

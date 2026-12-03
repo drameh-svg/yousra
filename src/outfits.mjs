@@ -9,7 +9,7 @@ import { categories, modestyMatch } from './preferences.mjs';
 import { AESTHETICS, colorFamilies, productAesthetics } from './taxonomy.mjs';
 import { shareName, personId, ensurePerson } from './collections.mjs';
 import { hash, HttpError, id as newId, now, safeUrl, text } from './util.mjs';
-import { curatedPost, ensureExplorePins, explorePinById, isCuratedOutfitId, readExplorePinImage, withCuratedOutfits } from './explore-pins.mjs';
+import { curatedPost, ensureExplorePins, explorePinById, explorePinProduct, isCuratedOutfitId, readExplorePinImage, withCuratedOutfits } from './explore-pins.mjs';
 
 export const OCCASIONS = ['everyday','uni & work','eid & events','wedding guest','travel','active'];
 const IMAGE_TYPES = ['image/jpeg','image/png','image/webp'];
@@ -140,9 +140,17 @@ export async function getOutfit(postId, viewer, { admin = false, catalog = [], p
   let post = await store.get('outfit_post', postId);
   if (!post && isCuratedOutfitId(postId)) post = curatedPost(explorePinById.get(postId));
   if (!canSee(post, viewer, admin) || (post.hidden && !admin && post.owner !== viewer?.id)) throw new HttpError(404, 'Outfit not found');
-  const pieces = (post.pieces || []).map(piece => ({ ...piece, products: piece.category === 'hijab' ? [] : similarProducts(piece, catalog, prefs, 4),
-    searchUrl: `/search/results?q=${encodeURIComponent(piece.query)}` }));
-  return { ...postCard(post, viewer), tagged: post.tagged || [], pieces, pinUrl: post.pinUrl || explorePinById.get(postId)?.pinUrl || null };
+  const pin = explorePinById.get(postId);
+  const pinnedProduct = pin ? explorePinProduct(pin) : null;
+  const pieces = (post.pieces || []).map(piece => {
+    const matches = piece.category === 'hijab' ? [] : similarProducts(piece, catalog, prefs, 4);
+    // Curated localboard looks lead with their own shoppable card (pin photo → similar retailer URL).
+    const products = pinnedProduct && piece.category !== 'hijab'
+      ? [pinnedProduct, ...matches.filter(p => p.id !== pinnedProduct.id)].slice(0, 4)
+      : matches;
+    return { ...piece, products, searchUrl: `/search/results?q=${encodeURIComponent(piece.query)}` };
+  });
+  return { ...postCard(post, viewer), tagged: post.tagged || [], pieces, pinUrl: post.pinUrl || pin?.pinUrl || null, productId: post.productId || pinnedProduct?.id || null };
 }
 export async function outfitImage(postId, viewer, admin) {
   await ensureExplorePins();

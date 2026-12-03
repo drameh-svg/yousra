@@ -5,6 +5,7 @@ import {isProductUrl} from './product-url.mjs';
 import {external,allowedByRobots} from './network.mjs';
 import {curatedProducts} from './curated.mjs';
 import { alwaysListingById, ensureAlwaysListings, withAlwaysListings } from './always-listings.mjs';
+import { explorePinProductById, isLocalExploreImage } from './explore-pins.mjs';
 import {createFeed,readFeed,feedView,advanceFeed,warmRound,buildStarterPool,analyzeAll} from './feed.mjs';
 import {productImage} from './media.mjs';
 import { signIn,signOut,user,refresh,assertEnvironment } from './auth.mjs';
@@ -43,7 +44,8 @@ async function profile(uid) {
 async function catalog() {
   await ensureAlwaysListings();
   const real=await store.list('product');
-  return withAlwaysListings([...real,...curatedProducts,...(config().demo?sampleProducts:[])]);
+  // Explore-pin products stay out of the general catalog (they are look cards, not inventory).
+  return withAlwaysListings([...real,...curatedProducts,...(config().demo?sampleProducts:[])]).filter(p=>!p.explorePin);
 }
 function interactions(lib) {return Object.entries(lib.reactions).map(([productId,r])=>({...r,productId,saved:lib.collections.some(c=>!c.system&&c.productIds.includes(productId))}));}
 function shopUrl(p) {
@@ -54,11 +56,16 @@ function shopUrl(p) {
 }
 function publicProduct(p) {
   const shop=shopUrl(p);
+  const local=p.localImage||isLocalExploreImage(p.image);
+  // Local Explore photos stay on /explore/… (CDN); remote retailer images go through the proxy.
+  const image=local?p.image:(p.image&&!p.demo?`/api/products/${p.id}/image`:p.image);
+  const fullImage=local?p.image:(p.image&&!p.demo?`/api/products/${p.id}/image?full=1`:p.image);
+  const images=local||p.demo? (p.images||[]):(p.images||[]).map((_,i)=>`/api/products/${p.id}/image?index=${i}`);
   // Cards prefer SigLIP ranked styles when classified; otherwise soft tags (never used as the style gate).
-  return {...p,styles:productAesthetics(p),styleClassification:p.styleClassification||null,price:Number.isFinite(p.price)&&p.price>0&&p.currency?p.price:null,originalImage:p.image,image:p.image&&!p.demo?`/api/products/${p.id}/image`:p.image,fullImage:p.image&&!p.demo?`/api/products/${p.id}/image?full=1`:p.image,images:p.demo?p.images:(p.images||[]).map((_,i)=>`/api/products/${p.id}/image?index=${i}`),affiliate:shop.affiliate,shopPath:`/api/products/${p.id}/outbound`,sourceUrl:p.url,shopAvailable:isProductUrl(p.url)&&p.productPage!==false};
+  return {...p,styles:productAesthetics(p),styleClassification:p.styleClassification||null,price:Number.isFinite(p.price)&&p.price>0&&p.currency?p.price:null,originalImage:p.image,image,fullImage,images,affiliate:shop.affiliate,shopPath:`/api/products/${p.id}/outbound`,sourceUrl:p.url,shopAvailable:isProductUrl(p.url)&&p.productPage!==false};
 }
 function pages(items,url) {const offset=Math.max(0,Number(url.searchParams.get('offset'))||0),limit=Math.max(1,Math.min(48,Number(url.searchParams.get('limit'))||24));return {items:items.slice(offset,offset+limit).map(publicProduct),total:items.length,nextOffset:offset+limit<items.length?offset+limit:null};}
-async function product(key) {return await store.get('product',key)||alwaysListingById.get(key)||curatedProducts.find(x=>x.id===key)||(config().demo?sampleProducts.find(x=>x.id===key):null);}
+async function product(key) {return await store.get('product',key)||alwaysListingById.get(key)||explorePinProductById.get(key)||curatedProducts.find(x=>x.id===key)||(config().demo?sampleProducts.find(x=>x.id===key):null);}
 async function searchView(job,p,lib,url) {
   const all=await catalog(),subset=all.filter(x=>job.productIds.includes(x.id)&&(config().demo||!x.demo&&x.image));
   const ranked=rankProducts(subset,{...p,preferences:job.preferences},interactions(lib),onboarding,job.filters,job.query,false,all);

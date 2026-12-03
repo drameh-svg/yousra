@@ -14,7 +14,17 @@
       "pinId": "716635359503502547",
       "pinUrl": "https://www.pinterest.com/pin/716635359503502547/",
       "board": "explore_streetwear",
-      "createdAt": "2026-12-03T00:01:00.000Z"
+      "createdAt": "2026-12-03T00:01:00.000Z",
+      "title": "Oversized maroon graphic hoodie look",
+      "category": "top",
+      "colors": [
+        "maroon",
+        "black"
+      ],
+      "shopUrl": "https://www.urbanoutfitters.com/shop/fu-lips-graphic-hoodie-sweatshirt",
+      "shopStore": "urbanoutfitters.com",
+      "searchQuery": "oversized graphic hoodie women",
+      "productId": "product-explore-streetwear-01"
     },
     {
       "id": "explore-streetwear-02",
@@ -28,7 +38,18 @@
       "pinId": "716635359503502619",
       "pinUrl": "https://www.pinterest.com/pin/716635359503502619/",
       "board": "explore_streetwear",
-      "createdAt": "2026-12-03T00:02:00.000Z"
+      "createdAt": "2026-12-03T00:02:00.000Z",
+      "title": "Plaid zip jacket and baggy pants look",
+      "category": "outerwear",
+      "colors": [
+        "beige",
+        "black",
+        "red"
+      ],
+      "shopUrl": "https://www.urbanoutfitters.com/shop/fiore-di-roma-graphic-hoodie-sweatshirt",
+      "shopStore": "urbanoutfitters.com",
+      "searchQuery": "graphic hoodie sweatshirt women",
+      "productId": "product-explore-streetwear-02"
     },
     {
       "id": "explore-streetwear-03",
@@ -42,7 +63,14 @@
       "pinId": "716635359503502654",
       "pinUrl": "https://www.pinterest.com/pin/716635359503502654/",
       "board": "explore_streetwear",
-      "createdAt": "2026-12-03T00:03:00.000Z"
+      "createdAt": "2026-12-03T00:03:00.000Z",
+      "title": "Baggy charcoal check trousers look",
+      "category": "pants",
+      "colors": [],
+      "shopUrl": "https://damsonmadder.com/products/haisley-trouser-charcoal-check",
+      "shopStore": "damsonmadder.com",
+      "searchQuery": "wide leg baggy trousers women",
+      "productId": "product-explore-streetwear-03"
     },
     {
       "id": "explore-streetwear-04",
@@ -56,7 +84,14 @@
       "pinId": "716635359503597467",
       "pinUrl": "https://www.pinterest.com/pin/716635359503597467/",
       "board": "explore_streetwear",
-      "createdAt": "2026-12-03T00:04:00.000Z"
+      "createdAt": "2026-12-03T00:04:00.000Z",
+      "title": "Barrel-leg skirt trousers look",
+      "category": "pants",
+      "colors": [],
+      "shopUrl": "https://damsonmadder.com/products/haisley-skirt-trouser-grey",
+      "shopStore": "damsonmadder.com",
+      "searchQuery": "barrel leg trousers women",
+      "productId": "product-explore-streetwear-04"
     },
     {
       "id": "explore-streetwear-05",
@@ -70,7 +105,17 @@
       "pinId": "716635359503597475",
       "pinUrl": "https://www.pinterest.com/pin/716635359503597475/",
       "board": "explore_streetwear",
-      "createdAt": "2026-12-03T00:05:00.000Z"
+      "createdAt": "2026-12-03T00:05:00.000Z",
+      "title": "Olive mohair sweater and plaid maxi look",
+      "category": "outerwear",
+      "colors": [
+        "olive",
+        "grey"
+      ],
+      "shopUrl": "https://pixierebels.com/products/off-shoulder-cross-shirt-1?variant=50228673020241",
+      "shopStore": "pixierebels.com",
+      "searchQuery": "embroidered knit shirt women",
+      "productId": "product-explore-streetwear-05"
     },
     {
       "id": "explore-streetwear-06",
@@ -84,7 +129,14 @@
       "pinId": "716635359503502696",
       "pinUrl": "https://www.pinterest.com/pin/716635359503502696/",
       "board": "explore_streetwear",
-      "createdAt": "2026-12-03T00:06:00.000Z"
+      "createdAt": "2026-12-03T00:06:00.000Z",
+      "title": "Soft plaid high-neck jacket look",
+      "category": "outerwear",
+      "colors": [],
+      "shopUrl": "https://www.calisway.com/products/soft-plaid-high-neck-jacket?variant=0e71a427-eb4e-4b53-beca-f6919ed26a41",
+      "shopStore": "calisway.com",
+      "searchQuery": "plaid jacket women",
+      "productId": "product-explore-streetwear-06"
     },
     {
       "id": "explore-streetwear-07",
@@ -98,7 +150,14 @@
       "pinId": "716635359503502318",
       "pinUrl": "https://www.pinterest.com/pin/716635359503502318/",
       "board": "explore_streetwear",
-      "createdAt": "2026-12-03T00:07:00.000Z"
+      "createdAt": "2026-12-03T00:07:00.000Z",
+      "title": "Oversized graphic hoodie look",
+      "category": "top",
+      "colors": [],
+      "shopUrl": "https://www.urbanoutfitters.com/shop/fu-lips-graphic-hoodie-sweatshirt",
+      "shopStore": "urbanoutfitters.com",
+      "searchQuery": "oversized graphic hoodie women",
+      "productId": "product-explore-streetwear-07"
     },
     {
       "id": "explore-streetwear-08",
@@ -112,7 +171,14 @@
       "pinId": "716635359503502580",
       "pinUrl": "https://www.pinterest.com/pin/716635359503502580/",
       "board": "explore_streetwear",
-      "createdAt": "2026-12-03T00:08:00.000Z"
+      "createdAt": "2026-12-03T00:08:00.000Z",
+      "title": "Graphic print hoodie look",
+      "category": "top",
+      "colors": [],
+      "shopUrl": "https://www.urbanoutfitters.com/shop/fiore-di-roma-graphic-hoodie-sweatshirt",
+      "shopStore": "urbanoutfitters.com",
+      "searchQuery": "graphic hoodie sweatshirt women",
+      "productId": "product-explore-streetwear-08"
     },
     {
       "id": "explore-streetwear-09",
@@ -120,13 +186,20 @@
         "streetwear"
       ],
       "occasion": "everyday",
-      "caption": "Not your usual everyday uniform — oversized plaid, washed tones",
+      "caption": "Not your usual everyday uniform \u2014 oversized plaid, washed tones",
       "authorName": "Yusra",
       "image": "/explore/streetwear/09.jpg",
       "pinId": "716635359503597378",
       "pinUrl": "https://www.pinterest.com/pin/716635359503597378/",
       "board": "explore_streetwear",
-      "createdAt": "2026-12-03T00:09:00.000Z"
+      "createdAt": "2026-12-03T00:09:00.000Z",
+      "title": "Baggy charcoal check trousers look",
+      "category": "pants",
+      "colors": [],
+      "shopUrl": "https://damsonmadder.com/products/haisley-trouser-charcoal-check",
+      "shopStore": "damsonmadder.com",
+      "searchQuery": "wide leg baggy trousers women",
+      "productId": "product-explore-streetwear-09"
     },
     {
       "id": "explore-streetwear-10",
@@ -140,7 +213,14 @@
       "pinId": "716635359503597468",
       "pinUrl": "https://www.pinterest.com/pin/716635359503597468/",
       "board": "explore_streetwear",
-      "createdAt": "2026-12-03T00:10:00.000Z"
+      "createdAt": "2026-12-03T00:10:00.000Z",
+      "title": "Barrel-leg skirt trousers look",
+      "category": "pants",
+      "colors": [],
+      "shopUrl": "https://damsonmadder.com/products/haisley-skirt-trouser-grey",
+      "shopStore": "damsonmadder.com",
+      "searchQuery": "barrel leg trousers women",
+      "productId": "product-explore-streetwear-10"
     },
     {
       "id": "explore-streetwear-11",
@@ -154,7 +234,14 @@
       "pinId": "716635359503597472",
       "pinUrl": "https://www.pinterest.com/pin/716635359503597472/",
       "board": "explore_streetwear",
-      "createdAt": "2026-12-03T00:11:00.000Z"
+      "createdAt": "2026-12-03T00:11:00.000Z",
+      "title": "Embroidered cross knit shirt look",
+      "category": "top",
+      "colors": [],
+      "shopUrl": "https://pixierebels.com/products/off-shoulder-cross-shirt-1?variant=50228673020241",
+      "shopStore": "pixierebels.com",
+      "searchQuery": "embroidered knit shirt women",
+      "productId": "product-explore-streetwear-11"
     },
     {
       "id": "explore-streetwear-12",
@@ -168,7 +255,14 @@
       "pinId": "716635359503502361",
       "pinUrl": "https://www.pinterest.com/pin/716635359503502361/",
       "board": "explore_streetwear",
-      "createdAt": "2026-12-03T00:12:00.000Z"
+      "createdAt": "2026-12-03T00:12:00.000Z",
+      "title": "Soft plaid high-neck jacket look",
+      "category": "outerwear",
+      "colors": [],
+      "shopUrl": "https://www.calisway.com/products/soft-plaid-high-neck-jacket?variant=0e71a427-eb4e-4b53-beca-f6919ed26a41",
+      "shopStore": "calisway.com",
+      "searchQuery": "plaid jacket women",
+      "productId": "product-explore-streetwear-12"
     },
     {
       "id": "explore-streetwear-13",
@@ -182,7 +276,14 @@
       "pinId": "716635359503502373",
       "pinUrl": "https://www.pinterest.com/pin/716635359503502373/",
       "board": "explore_streetwear",
-      "createdAt": "2026-12-03T00:13:00.000Z"
+      "createdAt": "2026-12-03T00:13:00.000Z",
+      "title": "Oversized graphic hoodie look",
+      "category": "top",
+      "colors": [],
+      "shopUrl": "https://www.urbanoutfitters.com/shop/fu-lips-graphic-hoodie-sweatshirt",
+      "shopStore": "urbanoutfitters.com",
+      "searchQuery": "oversized graphic hoodie women",
+      "productId": "product-explore-streetwear-13"
     },
     {
       "id": "explore-streetwear-14",
@@ -196,7 +297,14 @@
       "pinId": "716635359503597460",
       "pinUrl": "https://www.pinterest.com/pin/716635359503597460/",
       "board": "explore_streetwear",
-      "createdAt": "2026-12-03T00:14:00.000Z"
+      "createdAt": "2026-12-03T00:14:00.000Z",
+      "title": "Graphic print hoodie look",
+      "category": "top",
+      "colors": [],
+      "shopUrl": "https://www.urbanoutfitters.com/shop/fiore-di-roma-graphic-hoodie-sweatshirt",
+      "shopStore": "urbanoutfitters.com",
+      "searchQuery": "graphic hoodie sweatshirt women",
+      "productId": "product-explore-streetwear-14"
     },
     {
       "id": "explore-streetwear-15",
@@ -210,7 +318,14 @@
       "pinId": "716635359503502317",
       "pinUrl": "https://www.pinterest.com/pin/716635359503502317/",
       "board": "explore_streetwear",
-      "createdAt": "2026-12-03T00:15:00.000Z"
+      "createdAt": "2026-12-03T00:15:00.000Z",
+      "title": "Baggy charcoal check trousers look",
+      "category": "pants",
+      "colors": [],
+      "shopUrl": "https://damsonmadder.com/products/haisley-trouser-charcoal-check",
+      "shopStore": "damsonmadder.com",
+      "searchQuery": "wide leg baggy trousers women",
+      "productId": "product-explore-streetwear-15"
     },
     {
       "id": "explore-streetwear-16",
@@ -224,7 +339,14 @@
       "pinId": "716635359503502521",
       "pinUrl": "https://www.pinterest.com/pin/716635359503502521/",
       "board": "explore_streetwear",
-      "createdAt": "2026-12-03T00:16:00.000Z"
+      "createdAt": "2026-12-03T00:16:00.000Z",
+      "title": "Barrel-leg skirt trousers look",
+      "category": "pants",
+      "colors": [],
+      "shopUrl": "https://damsonmadder.com/products/haisley-skirt-trouser-grey",
+      "shopStore": "damsonmadder.com",
+      "searchQuery": "barrel leg trousers women",
+      "productId": "product-explore-streetwear-16"
     },
     {
       "id": "explore-y2k-01",
@@ -238,7 +360,17 @@
       "pinId": "716635359503503076",
       "pinUrl": "https://www.pinterest.com/pin/716635359503503076/",
       "board": "explore_y2k",
-      "createdAt": "2026-12-03T00:01:00.000Z"
+      "createdAt": "2026-12-03T00:01:00.000Z",
+      "title": "Turquoise layered tee and flare jeans look",
+      "category": "top",
+      "colors": [
+        "turquoise",
+        "blue"
+      ],
+      "shopUrl": "https://byreclaim.com/products/long-sleeve-top",
+      "shopStore": "byreclaim.com",
+      "searchQuery": "y2k long sleeve top women",
+      "productId": "product-explore-y2k-01"
     },
     {
       "id": "explore-y2k-02",
@@ -252,7 +384,14 @@
       "pinId": "716635359503503097",
       "pinUrl": "https://www.pinterest.com/pin/716635359503503097/",
       "board": "explore_y2k",
-      "createdAt": "2026-12-03T00:02:00.000Z"
+      "createdAt": "2026-12-03T00:02:00.000Z",
+      "title": "Flowing cape blouse look",
+      "category": "top",
+      "colors": [],
+      "shopUrl": "https://byreclaim.com/products/cape-blouse",
+      "shopStore": "byreclaim.com",
+      "searchQuery": "cape blouse women",
+      "productId": "product-explore-y2k-02"
     },
     {
       "id": "explore-y2k-03",
@@ -266,7 +405,14 @@
       "pinId": "716635359503503032",
       "pinUrl": "https://www.pinterest.com/pin/716635359503503032/",
       "board": "explore_y2k",
-      "createdAt": "2026-12-03T00:03:00.000Z"
+      "createdAt": "2026-12-03T00:03:00.000Z",
+      "title": "Angel graphic sweatshirt look",
+      "category": "top",
+      "colors": [],
+      "shopUrl": "https://glitchcupids.com/products/betweenand-glitch-cupids-angel-dream-music-note-sweatshirt?variant=57051160478020",
+      "shopStore": "glitchcupids.com",
+      "searchQuery": "y2k graphic sweatshirt women",
+      "productId": "product-explore-y2k-03"
     },
     {
       "id": "explore-y2k-04",
@@ -280,7 +426,14 @@
       "pinId": "716635359503503028",
       "pinUrl": "https://www.pinterest.com/pin/716635359503503028/",
       "board": "explore_y2k",
-      "createdAt": "2026-12-03T00:04:00.000Z"
+      "createdAt": "2026-12-03T00:04:00.000Z",
+      "title": "Polka-dot ruffle layering dress look",
+      "category": "dress",
+      "colors": [],
+      "shopUrl": "https://peilieeshop.com/products/sicastra-vintage-mint-polka-dot-ruffle-layering-dress?variant=56469690679638",
+      "shopStore": "peilieeshop.com",
+      "searchQuery": "y2k ruffle layering dress",
+      "productId": "product-explore-y2k-04"
     },
     {
       "id": "explore-y2k-05",
@@ -294,7 +447,17 @@
       "pinId": "716635359503597455",
       "pinUrl": "https://www.pinterest.com/pin/716635359503597455/",
       "board": "explore_y2k",
-      "createdAt": "2026-12-03T00:05:00.000Z"
+      "createdAt": "2026-12-03T00:05:00.000Z",
+      "title": "Pink butterfly tee and grommet belt look",
+      "category": "top",
+      "colors": [
+        "pink",
+        "brown"
+      ],
+      "shopUrl": "https://urban-sheek.com/en-us/products/american-babes-slim-long-sleeve-top?variant=49087844843808",
+      "shopStore": "urban-sheek.com",
+      "searchQuery": "slim long sleeve top women",
+      "productId": "product-explore-y2k-05"
     },
     {
       "id": "explore-y2k-06",
@@ -308,7 +471,14 @@
       "pinId": "716635359503380690",
       "pinUrl": "https://www.pinterest.com/pin/716635359503380690/",
       "board": "explore_y2k",
-      "createdAt": "2026-12-03T00:06:00.000Z"
+      "createdAt": "2026-12-03T00:06:00.000Z",
+      "title": "Wide-leg dotted pants look",
+      "category": "pants",
+      "colors": [],
+      "shopUrl": "https://byreclaim.com/products/wide-leg-pants-with-dots",
+      "shopStore": "byreclaim.com",
+      "searchQuery": "y2k wide leg pants women",
+      "productId": "product-explore-y2k-06"
     },
     {
       "id": "explore-y2k-07",
@@ -322,7 +492,14 @@
       "pinId": "716635359503503055",
       "pinUrl": "https://www.pinterest.com/pin/716635359503503055/",
       "board": "explore_y2k",
-      "createdAt": "2026-12-03T00:07:00.000Z"
+      "createdAt": "2026-12-03T00:07:00.000Z",
+      "title": "Polka-dot midi skirt look",
+      "category": "skirt",
+      "colors": [],
+      "shopUrl": "https://byreclaim.com/products/skirt-with-dots",
+      "shopStore": "byreclaim.com",
+      "searchQuery": "y2k polka dot midi skirt",
+      "productId": "product-explore-y2k-07"
     },
     {
       "id": "explore-y2k-08",
@@ -336,7 +513,14 @@
       "pinId": "716635359503380689",
       "pinUrl": "https://www.pinterest.com/pin/716635359503380689/",
       "board": "explore_y2k",
-      "createdAt": "2026-12-03T00:08:00.000Z"
+      "createdAt": "2026-12-03T00:08:00.000Z",
+      "title": "Soft long-sleeve jumper look",
+      "category": "top",
+      "colors": [],
+      "shopUrl": "https://byreclaim.com/products/long-sleeve-top",
+      "shopStore": "byreclaim.com",
+      "searchQuery": "y2k long sleeve top women",
+      "productId": "product-explore-y2k-08"
     },
     {
       "id": "explore-y2k-09",
@@ -350,7 +534,14 @@
       "pinId": "716635359503597450",
       "pinUrl": "https://www.pinterest.com/pin/716635359503597450/",
       "board": "explore_y2k",
-      "createdAt": "2026-12-03T00:09:00.000Z"
+      "createdAt": "2026-12-03T00:09:00.000Z",
+      "title": "Flowing cape blouse look",
+      "category": "top",
+      "colors": [],
+      "shopUrl": "https://byreclaim.com/products/cape-blouse",
+      "shopStore": "byreclaim.com",
+      "searchQuery": "cape blouse women",
+      "productId": "product-explore-y2k-09"
     },
     {
       "id": "explore-y2k-10",
@@ -364,7 +555,14 @@
       "pinId": "716635359503380693",
       "pinUrl": "https://www.pinterest.com/pin/716635359503380693/",
       "board": "explore_y2k",
-      "createdAt": "2026-12-03T00:10:00.000Z"
+      "createdAt": "2026-12-03T00:10:00.000Z",
+      "title": "Angel graphic sweatshirt look",
+      "category": "top",
+      "colors": [],
+      "shopUrl": "https://glitchcupids.com/products/betweenand-glitch-cupids-angel-dream-music-note-sweatshirt?variant=57051160478020",
+      "shopStore": "glitchcupids.com",
+      "searchQuery": "y2k graphic sweatshirt women",
+      "productId": "product-explore-y2k-10"
     },
     {
       "id": "explore-y2k-11",
@@ -378,7 +576,14 @@
       "pinId": "716635359503597440",
       "pinUrl": "https://www.pinterest.com/pin/716635359503597440/",
       "board": "explore_y2k",
-      "createdAt": "2026-12-03T00:11:00.000Z"
+      "createdAt": "2026-12-03T00:11:00.000Z",
+      "title": "Polka-dot ruffle layering dress look",
+      "category": "dress",
+      "colors": [],
+      "shopUrl": "https://peilieeshop.com/products/sicastra-vintage-mint-polka-dot-ruffle-layering-dress?variant=56469690679638",
+      "shopStore": "peilieeshop.com",
+      "searchQuery": "y2k ruffle layering dress",
+      "productId": "product-explore-y2k-11"
     },
     {
       "id": "explore-y2k-12",
@@ -392,7 +597,14 @@
       "pinId": "716635359503503196",
       "pinUrl": "https://www.pinterest.com/pin/716635359503503196/",
       "board": "explore_y2k",
-      "createdAt": "2026-12-03T00:12:00.000Z"
+      "createdAt": "2026-12-03T00:12:00.000Z",
+      "title": "Slim long-sleeve graphic top look",
+      "category": "top",
+      "colors": [],
+      "shopUrl": "https://urban-sheek.com/en-us/products/american-babes-slim-long-sleeve-top?variant=49087844843808",
+      "shopStore": "urban-sheek.com",
+      "searchQuery": "slim long sleeve top women",
+      "productId": "product-explore-y2k-12"
     },
     {
       "id": "explore-y2k-13",
@@ -406,7 +618,14 @@
       "pinId": "716635359503503071",
       "pinUrl": "https://www.pinterest.com/pin/716635359503503071/",
       "board": "explore_y2k",
-      "createdAt": "2026-12-03T00:13:00.000Z"
+      "createdAt": "2026-12-03T00:13:00.000Z",
+      "title": "Wide-leg dotted pants look",
+      "category": "pants",
+      "colors": [],
+      "shopUrl": "https://byreclaim.com/products/wide-leg-pants-with-dots",
+      "shopStore": "byreclaim.com",
+      "searchQuery": "y2k wide leg pants women",
+      "productId": "product-explore-y2k-13"
     },
     {
       "id": "explore-y2k-14",
@@ -420,7 +639,14 @@
       "pinId": "716635359503597465",
       "pinUrl": "https://www.pinterest.com/pin/716635359503597465/",
       "board": "explore_y2k",
-      "createdAt": "2026-12-03T00:14:00.000Z"
+      "createdAt": "2026-12-03T00:14:00.000Z",
+      "title": "Polka-dot midi skirt look",
+      "category": "skirt",
+      "colors": [],
+      "shopUrl": "https://byreclaim.com/products/skirt-with-dots",
+      "shopStore": "byreclaim.com",
+      "searchQuery": "y2k polka dot midi skirt",
+      "productId": "product-explore-y2k-14"
     },
     {
       "id": "explore-y2k-15",
@@ -434,7 +660,14 @@
       "pinId": "716635359503503061",
       "pinUrl": "https://www.pinterest.com/pin/716635359503503061/",
       "board": "explore_y2k",
-      "createdAt": "2026-12-03T00:15:00.000Z"
+      "createdAt": "2026-12-03T00:15:00.000Z",
+      "title": "Soft long-sleeve jumper look",
+      "category": "top",
+      "colors": [],
+      "shopUrl": "https://byreclaim.com/products/long-sleeve-top",
+      "shopStore": "byreclaim.com",
+      "searchQuery": "y2k long sleeve top women",
+      "productId": "product-explore-y2k-15"
     },
     {
       "id": "explore-y2k-16",
@@ -448,7 +681,14 @@
       "pinId": "716635359503503063",
       "pinUrl": "https://www.pinterest.com/pin/716635359503503063/",
       "board": "explore_y2k",
-      "createdAt": "2026-12-03T00:16:00.000Z"
+      "createdAt": "2026-12-03T00:16:00.000Z",
+      "title": "Flowing cape blouse look",
+      "category": "top",
+      "colors": [],
+      "shopUrl": "https://byreclaim.com/products/cape-blouse",
+      "shopStore": "byreclaim.com",
+      "searchQuery": "cape blouse women",
+      "productId": "product-explore-y2k-16"
     },
     {
       "id": "explore-y2k-17",
@@ -462,7 +702,14 @@
       "pinId": "716635359503597689",
       "pinUrl": "https://www.pinterest.com/pin/716635359503597689/",
       "board": "explore_y2k",
-      "createdAt": "2026-12-03T00:17:00.000Z"
+      "createdAt": "2026-12-03T00:17:00.000Z",
+      "title": "Angel graphic sweatshirt look",
+      "category": "top",
+      "colors": [],
+      "shopUrl": "https://glitchcupids.com/products/betweenand-glitch-cupids-angel-dream-music-note-sweatshirt?variant=57051160478020",
+      "shopStore": "glitchcupids.com",
+      "searchQuery": "y2k graphic sweatshirt women",
+      "productId": "product-explore-y2k-17"
     },
     {
       "id": "explore-y2k-18",
@@ -476,7 +723,14 @@
       "pinId": "716635359503597688",
       "pinUrl": "https://www.pinterest.com/pin/716635359503597688/",
       "board": "explore_y2k",
-      "createdAt": "2026-12-03T00:18:00.000Z"
+      "createdAt": "2026-12-03T00:18:00.000Z",
+      "title": "Polka-dot ruffle layering dress look",
+      "category": "dress",
+      "colors": [],
+      "shopUrl": "https://peilieeshop.com/products/sicastra-vintage-mint-polka-dot-ruffle-layering-dress?variant=56469690679638",
+      "shopStore": "peilieeshop.com",
+      "searchQuery": "y2k ruffle layering dress",
+      "productId": "product-explore-y2k-18"
     },
     {
       "id": "explore-earthy-01",
@@ -490,7 +744,17 @@
       "pinId": "716635359503501378",
       "pinUrl": "https://www.pinterest.com/pin/716635359503501378/",
       "board": "explore_earthy",
-      "createdAt": "2026-12-03T00:01:00.000Z"
+      "createdAt": "2026-12-03T00:01:00.000Z",
+      "title": "Embellished denim maxi and mesh top look",
+      "category": "skirt",
+      "colors": [
+        "brown",
+        "blue"
+      ],
+      "shopUrl": "https://www.freepeople.com/shop/gesibelle-embroidered-set/",
+      "shopStore": "freepeople.com",
+      "searchQuery": "embroidered maxi skirt set",
+      "productId": "product-explore-earthy-01"
     },
     {
       "id": "explore-earthy-02",
@@ -504,7 +768,14 @@
       "pinId": "716635359503503296",
       "pinUrl": "https://www.pinterest.com/pin/716635359503503296/",
       "board": "explore_earthy",
-      "createdAt": "2026-12-03T00:02:00.000Z"
+      "createdAt": "2026-12-03T00:02:00.000Z",
+      "title": "Plaid midi skirt look",
+      "category": "skirt",
+      "colors": [],
+      "shopUrl": "https://www.litlookzstudio.com/products/grunge-faux-leather-plaid-midi-skirt?variant=47746468380958",
+      "shopStore": "litlookzstudio.com",
+      "searchQuery": "plaid midi skirt women",
+      "productId": "product-explore-earthy-02"
     },
     {
       "id": "explore-earthy-03",
@@ -518,7 +789,14 @@
       "pinId": "716635359503597392",
       "pinUrl": "https://www.pinterest.com/pin/716635359503597392/",
       "board": "explore_earthy",
-      "createdAt": "2026-12-03T00:03:00.000Z"
+      "createdAt": "2026-12-03T00:03:00.000Z",
+      "title": "Brushed check merino cardigan look",
+      "category": "outerwear",
+      "colors": [],
+      "shopUrl": "https://damsonmadder.com/products/minah-merino-wool-cardigan-brushed-check",
+      "shopStore": "damsonmadder.com",
+      "searchQuery": "merino wool cardigan women",
+      "productId": "product-explore-earthy-03"
     },
     {
       "id": "explore-earthy-04",
@@ -532,7 +810,14 @@
       "pinId": "716635359503597397",
       "pinUrl": "https://www.pinterest.com/pin/716635359503597397/",
       "board": "explore_earthy",
-      "createdAt": "2026-12-03T00:04:00.000Z"
+      "createdAt": "2026-12-03T00:04:00.000Z",
+      "title": "Reversible merino cardigan look",
+      "category": "outerwear",
+      "colors": [],
+      "shopUrl": "https://damsonmadder.com/products/tabitha-merino-reversible-cardigan-navy-butter",
+      "shopStore": "damsonmadder.com",
+      "searchQuery": "reversible cardigan women",
+      "productId": "product-explore-earthy-04"
     },
     {
       "id": "explore-earthy-05",
@@ -546,7 +831,17 @@
       "pinId": "716635359503597408",
       "pinUrl": "https://www.pinterest.com/pin/716635359503597408/",
       "board": "explore_earthy",
-      "createdAt": "2026-12-03T00:05:00.000Z"
+      "createdAt": "2026-12-03T00:05:00.000Z",
+      "title": "Brown cardigan and wide-leg trousers look",
+      "category": "outerwear",
+      "colors": [
+        "brown",
+        "cream"
+      ],
+      "shopUrl": "https://damsonmadder.com/products/franny-merinio-wool-cardigan-set-charcoal-grey",
+      "shopStore": "damsonmadder.com",
+      "searchQuery": "wool cardigan set women",
+      "productId": "product-explore-earthy-05"
     },
     {
       "id": "explore-earthy-06",
@@ -560,7 +855,14 @@
       "pinId": "716635359503597405",
       "pinUrl": "https://www.pinterest.com/pin/716635359503597405/",
       "board": "explore_earthy",
-      "createdAt": "2026-12-03T00:06:00.000Z"
+      "createdAt": "2026-12-03T00:06:00.000Z",
+      "title": "Linen maxi skirt look",
+      "category": "skirt",
+      "colors": [],
+      "shopUrl": "https://www.freepeople.com/shop/mermaid-linen-maxi-skirt/",
+      "shopStore": "freepeople.com",
+      "searchQuery": "linen maxi skirt women",
+      "productId": "product-explore-earthy-06"
     },
     {
       "id": "explore-earthy-07",
@@ -574,7 +876,14 @@
       "pinId": "716635359503501350",
       "pinUrl": "https://www.pinterest.com/pin/716635359503501350/",
       "board": "explore_earthy",
-      "createdAt": "2026-12-03T00:07:00.000Z"
+      "createdAt": "2026-12-03T00:07:00.000Z",
+      "title": "Embroidered vest and maxi set look",
+      "category": "dress",
+      "colors": [],
+      "shopUrl": "https://www.freepeople.com/shop/gesibelle-embroidered-set/",
+      "shopStore": "freepeople.com",
+      "searchQuery": "embroidered maxi skirt set",
+      "productId": "product-explore-earthy-07"
     },
     {
       "id": "explore-earthy-08",
@@ -582,13 +891,20 @@
         "earthy"
       ],
       "occasion": "everyday",
-      "caption": "Enchanted goblincore dream — earthy boho cottagecore",
+      "caption": "Enchanted goblincore dream \u2014 earthy boho cottagecore",
       "authorName": "Yusra",
       "image": "/explore/earthy/08.jpg",
       "pinId": "716635359503597649",
       "pinUrl": "https://www.pinterest.com/pin/716635359503597649/",
       "board": "explore_earthy",
-      "createdAt": "2026-12-03T00:08:00.000Z"
+      "createdAt": "2026-12-03T00:08:00.000Z",
+      "title": "Plaid midi skirt look",
+      "category": "skirt",
+      "colors": [],
+      "shopUrl": "https://www.litlookzstudio.com/products/grunge-faux-leather-plaid-midi-skirt?variant=47746468380958",
+      "shopStore": "litlookzstudio.com",
+      "searchQuery": "plaid midi skirt women",
+      "productId": "product-explore-earthy-08"
     },
     {
       "id": "explore-earthy-09",
@@ -602,7 +918,14 @@
       "pinId": "716635359503597648",
       "pinUrl": "https://www.pinterest.com/pin/716635359503597648/",
       "board": "explore_earthy",
-      "createdAt": "2026-12-03T00:09:00.000Z"
+      "createdAt": "2026-12-03T00:09:00.000Z",
+      "title": "Brushed check merino cardigan look",
+      "category": "outerwear",
+      "colors": [],
+      "shopUrl": "https://damsonmadder.com/products/minah-merino-wool-cardigan-brushed-check",
+      "shopStore": "damsonmadder.com",
+      "searchQuery": "merino wool cardigan women",
+      "productId": "product-explore-earthy-09"
     },
     {
       "id": "explore-earthy-10",
@@ -616,7 +939,519 @@
       "pinId": "716635359503597647",
       "pinUrl": "https://www.pinterest.com/pin/716635359503597647/",
       "board": "explore_earthy",
-      "createdAt": "2026-12-03T00:10:00.000Z"
+      "createdAt": "2026-12-03T00:10:00.000Z",
+      "title": "Reversible merino cardigan look",
+      "category": "outerwear",
+      "colors": [],
+      "shopUrl": "https://damsonmadder.com/products/tabitha-merino-reversible-cardigan-navy-butter",
+      "shopStore": "damsonmadder.com",
+      "searchQuery": "reversible cardigan women",
+      "productId": "product-explore-earthy-10"
+    },
+    {
+      "id": "explore-coquette-01",
+      "styles": [
+        "coquette"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/coquette/01.jpg",
+      "pinId": null,
+      "pinUrl": null,
+      "board": "explore_coquette",
+      "createdAt": "2026-12-03T04:01:00Z",
+      "title": "Soft pink knit sweater and white tiered midi skirt look",
+      "category": "dress",
+      "colors": [
+        "pink",
+        "white",
+        "brown"
+      ],
+      "description": "Oversized pale pink knit sweater with a white ruffled tiered midi skirt and brown shearling ankle boots. Soft cottagecore / coquette outdoor look.",
+      "shopUrl": "https://dressbetty.com/products/db-shop-lace-ruffle-tiered-tulle-maxi-skirt?variant=49399743512750",
+      "shopStore": "dressbetty.com",
+      "searchQuery": "pink knit sweater white tiered midi skirt women",
+      "productId": "product-explore-coquette-01",
+      "source": "team-attachments"
+    },
+    {
+      "id": "explore-coquette-02",
+      "styles": [
+        "coquette"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/coquette/02.jpg",
+      "pinId": null,
+      "pinUrl": null,
+      "board": "explore_coquette",
+      "createdAt": "2026-12-03T04:02:00Z",
+      "title": "White tiered tunic over long sleeves with light jeans look",
+      "category": "top",
+      "colors": [
+        "white",
+        "pink",
+        "blue"
+      ],
+      "description": "White sleeveless tiered tunic layered over a long-sleeve white shirt with light-wash jeans and a soft pink hijab. Modest Y2K city sunset look.",
+      "shopUrl": "https://peilieeshop.com/products/sicastra-vintage-mint-polka-dot-ruffle-layering-dress?variant=56469690679638",
+      "shopStore": "peilieeshop.com",
+      "searchQuery": "white tiered tunic long sleeve layering women",
+      "productId": "product-explore-coquette-02",
+      "source": "team-attachments"
+    },
+    {
+      "id": "explore-coquette-03",
+      "styles": [
+        "coquette"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/coquette/03.jpg",
+      "pinId": null,
+      "pinUrl": null,
+      "board": "explore_coquette",
+      "createdAt": "2026-12-03T04:03:00Z",
+      "title": "Cream lace bolero and crinkle maxi skirt look",
+      "category": "outerwear",
+      "colors": [
+        "cream",
+        "beige",
+        "tan"
+      ],
+      "description": "Cream lace bolero with pearl bow over a textured long-sleeve top and beige crinkle maxi skirt. Ribbon-trimmed hijab and starfish necklace.",
+      "shopUrl": "https://www.etsy.com/listing/4520576821/alaina-set-coquette-floral-cotton-two",
+      "shopStore": "etsy.com",
+      "searchQuery": "lace bolero cream maxi skirt women",
+      "productId": "product-explore-coquette-03",
+      "source": "team-attachments"
+    },
+    {
+      "id": "explore-coquette-04",
+      "styles": [
+        "coquette"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/coquette/04.jpg",
+      "pinId": null,
+      "pinUrl": null,
+      "board": "explore_coquette",
+      "createdAt": "2026-12-03T04:04:00Z",
+      "title": "Dusty rose crochet cardigan and white ruffle tunic look",
+      "category": "outerwear",
+      "colors": [
+        "pink",
+        "white",
+        "blue"
+      ],
+      "description": "Dusty rose lace/crochet cardigan over a white tiered tunic with light jeans and a mauve hijab. Soft field bouquet look.",
+      "shopUrl": "https://byreclaim.com/products/skirt-with-dots",
+      "shopStore": "byreclaim.com",
+      "searchQuery": "crochet cardigan white ruffle tunic women",
+      "productId": "product-explore-coquette-04",
+      "source": "team-attachments"
+    },
+    {
+      "id": "explore-coquette-05",
+      "styles": [
+        "coquette"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/coquette/05.jpg",
+      "pinId": null,
+      "pinUrl": null,
+      "board": "explore_coquette",
+      "createdAt": "2026-12-03T04:05:00Z",
+      "title": "Cream ribbed cardigan and lace camisole maxi look",
+      "category": "outerwear",
+      "colors": [
+        "cream",
+        "pink",
+        "brown"
+      ],
+      "description": "Oversized cream ribbed cardigan over a lace-trim camisole and white tiered maxi skirt with a chocolate brown hijab.",
+      "shopUrl": "https://byreclaim.com/products/long-sleeve-top",
+      "shopStore": "byreclaim.com",
+      "searchQuery": "cream ribbed cardigan tiered maxi skirt women",
+      "productId": "product-explore-coquette-05",
+      "source": "team-attachments"
+    },
+    {
+      "id": "explore-coquette-06",
+      "styles": [
+        "coquette"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/coquette/06.jpg",
+      "pinId": null,
+      "pinUrl": null,
+      "board": "explore_coquette",
+      "createdAt": "2026-12-03T04:06:00Z",
+      "title": "Pastel pink cardigan and gingham tiered maxi look",
+      "category": "dress",
+      "colors": [
+        "pink",
+        "blue",
+        "white"
+      ],
+      "description": "Pale pink cardigan over a lavender polka-dot vest and white ruffle blouse with a pastel gingham tiered maxi skirt and Mary Janes.",
+      "shopUrl": "https://byreclaim.com/products/cape-blouse",
+      "shopStore": "byreclaim.com",
+      "searchQuery": "gingham tiered maxi skirt pastel cardigan women",
+      "productId": "product-explore-coquette-06",
+      "source": "team-attachments"
+    },
+    {
+      "id": "explore-coquette-07",
+      "styles": [
+        "coquette"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/coquette/07.jpg",
+      "pinId": null,
+      "pinUrl": null,
+      "board": "explore_coquette",
+      "createdAt": "2026-12-03T04:07:00Z",
+      "title": "Beige lace-trim cardigan and pale pink lace maxi look",
+      "category": "outerwear",
+      "colors": [
+        "beige",
+        "cream",
+        "pink"
+      ],
+      "description": "Beige lace-trimmed cardigan over a white tiered blouse with a pale pink tiered maxi skirt and lace hem. Fairycore / coquette.",
+      "shopUrl": "https://damsonmadder.com/products/tabitha-merino-reversible-cardigan-navy-butter",
+      "shopStore": "damsonmadder.com",
+      "searchQuery": "lace trim cardigan tiered lace maxi skirt women",
+      "productId": "product-explore-coquette-07",
+      "source": "team-attachments"
+    },
+    {
+      "id": "explore-coquette-08",
+      "styles": [
+        "y2k"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/coquette/08.jpg",
+      "pinId": null,
+      "pinUrl": null,
+      "board": "explore_coquette",
+      "createdAt": "2026-12-03T04:08:00Z",
+      "title": "Cream lace tunic over long sleeves with beige pants look",
+      "category": "top",
+      "colors": [
+        "cream",
+        "beige",
+        "brown"
+      ],
+      "description": "Cream lace-trimmed babydoll tunic over a white long-sleeve base with sand straight-leg pants, khaki hijab, and chunky boots.",
+      "shopUrl": "https://damsonmadder.com/products/franny-merinio-wool-cardigan-set-charcoal-grey",
+      "shopStore": "damsonmadder.com",
+      "searchQuery": "lace babydoll tunic long sleeve layering women",
+      "productId": "product-explore-coquette-08",
+      "source": "team-attachments"
+    },
+    {
+      "id": "explore-coquette-09",
+      "styles": [
+        "y2k"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/coquette/09.jpg",
+      "pinId": null,
+      "pinUrl": null,
+      "board": "explore_coquette",
+      "createdAt": "2026-12-03T04:09:00Z",
+      "title": "Sheer lace bolero and pink floral camisole look",
+      "category": "top",
+      "colors": [
+        "cream",
+        "pink",
+        "blue"
+      ],
+      "description": "Cream sheer lace bolero over a pink floral camisole with white lace ruffle extension and baggy graphic jeans. Y2K coquette.",
+      "shopUrl": "https://www.freepeople.com/shop/gesibelle-embroidered-set/",
+      "shopStore": "freepeople.com",
+      "searchQuery": "lace bolero floral camisole women",
+      "productId": "product-explore-coquette-09",
+      "source": "team-attachments"
+    },
+    {
+      "id": "explore-coquette-10",
+      "styles": [
+        "coquette"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/coquette/10.jpg",
+      "pinId": null,
+      "pinUrl": null,
+      "board": "explore_coquette",
+      "createdAt": "2026-12-03T04:10:00Z",
+      "title": "White tiered ruffle mini with pink underlayer look",
+      "category": "dress",
+      "colors": [
+        "white",
+        "pink"
+      ],
+      "description": "White short-sleeve tiered ruffle dress with pink underlayer and bloomers, white leg warmers, and ballet flats. Soft dollette look.",
+      "shopUrl": "https://www.freepeople.com/shop/mermaid-linen-maxi-skirt/",
+      "shopStore": "freepeople.com",
+      "searchQuery": "white tiered ruffle mini dress women",
+      "productId": "product-explore-coquette-10",
+      "source": "team-attachments"
+    },
+    {
+      "id": "explore-coquette-11",
+      "styles": [
+        "coquette"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/coquette/11.jpg",
+      "pinId": null,
+      "pinUrl": null,
+      "board": "explore_coquette",
+      "createdAt": "2026-12-03T04:11:00Z",
+      "title": "Blush pink balloon-sleeve set with maxi skirt look",
+      "category": "dress",
+      "colors": [
+        "pink"
+      ],
+      "description": "Pale blush two-piece set with balloon sleeves, pin-tuck bodice, and matching floral maxi skirt with a satin pink hijab.",
+      "shopUrl": "https://www.devilinspired.com/gentle-sweet-autumn-2-piece-set-white-polka-dot-long-sleeve-inner-pink-pinafore-dress.html",
+      "shopStore": "devilinspired.com",
+      "searchQuery": "pink balloon sleeve blouse maxi skirt set women",
+      "productId": "product-explore-coquette-11",
+      "source": "team-attachments"
+    },
+    {
+      "id": "explore-coquette-12",
+      "styles": [
+        "coquette"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/coquette/12.jpg",
+      "pinId": null,
+      "pinUrl": null,
+      "board": "explore_coquette",
+      "createdAt": "2026-12-03T04:12:00Z",
+      "title": "Pink smocked peplum blouse and beige satin skirt look",
+      "category": "top",
+      "colors": [
+        "pink",
+        "beige",
+        "white"
+      ],
+      "description": "Light pink smocked peplum blouse over a white lace-trim inner shirt with a beige satin skirt and quilted pink chain bag.",
+      "shopUrl": "https://www.calisway.com/products/soft-plaid-high-neck-jacket?variant=0e71a427-eb4e-4b53-beca-f6919ed26a41",
+      "shopStore": "calisway.com",
+      "searchQuery": "pink smocked peplum blouse satin skirt women",
+      "productId": "product-explore-coquette-12",
+      "source": "team-attachments"
+    },
+    {
+      "id": "explore-coquette-13",
+      "styles": [
+        "y2k"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/coquette/13.jpg",
+      "pinId": null,
+      "pinUrl": null,
+      "board": "explore_coquette",
+      "createdAt": "2026-12-03T04:13:00Z",
+      "title": "White lace babydoll tunic over long sleeves and wide jeans look",
+      "category": "top",
+      "colors": [
+        "white",
+        "blue"
+      ],
+      "description": "White lace-trimmed babydoll tunic layered over a ribbed long-sleeve top with light wide-leg jeans and a white hijab.",
+      "shopUrl": "https://dressbetty.com/products/db-shop-lace-ruffle-tiered-tulle-maxi-skirt?variant=49399743512750",
+      "shopStore": "dressbetty.com",
+      "searchQuery": "white babydoll tunic lace layering jeans women",
+      "productId": "product-explore-coquette-13",
+      "source": "team-attachments"
+    },
+    {
+      "id": "explore-coquette-14",
+      "styles": [
+        "coquette"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/coquette/14.jpg",
+      "pinId": null,
+      "pinUrl": null,
+      "board": "explore_coquette",
+      "createdAt": "2026-12-03T04:14:00Z",
+      "title": "Cream floral blouse and tiered skirt cottage look",
+      "category": "top",
+      "colors": [
+        "cream",
+        "pink",
+        "white"
+      ],
+      "description": "Cream pink-floral ruffle blouse with a tiered cream skirt, marbled pink hijab, and embroidered Mary Janes.",
+      "shopUrl": "https://peilieeshop.com/products/sicastra-vintage-mint-polka-dot-ruffle-layering-dress?variant=56469690679638",
+      "shopStore": "peilieeshop.com",
+      "searchQuery": "floral ruffle blouse tiered cream skirt women",
+      "productId": "product-explore-coquette-14",
+      "source": "team-attachments"
+    },
+    {
+      "id": "explore-coquette-15",
+      "styles": [
+        "coquette"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/coquette/15.jpg",
+      "pinId": null,
+      "pinUrl": null,
+      "board": "explore_coquette",
+      "createdAt": "2026-12-03T04:15:00Z",
+      "title": "Cream ribbed sweater under floral slip dress look",
+      "category": "dress",
+      "colors": [
+        "cream",
+        "pink"
+      ],
+      "description": "Cream ribbed long-sleeve sweater under a floral cream slip dress with lace and a pink bow, dusty pink hijab, Dior book prop.",
+      "shopUrl": "https://www.etsy.com/listing/4520576821/alaina-set-coquette-floral-cotton-two",
+      "shopStore": "etsy.com",
+      "searchQuery": "floral slip dress over sweater women",
+      "productId": "product-explore-coquette-15",
+      "source": "team-attachments"
+    },
+    {
+      "id": "explore-coquette-16",
+      "styles": [
+        "coquette"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/coquette/16.jpg",
+      "pinId": null,
+      "pinUrl": null,
+      "board": "explore_coquette",
+      "createdAt": "2026-12-03T04:16:00Z",
+      "title": "Blush lace-panel blouse and white tiered maxi look",
+      "category": "top",
+      "colors": [
+        "pink",
+        "white"
+      ],
+      "description": "Pale pink satin blouse with white lace panels and bishop sleeves over a white tiered maxi skirt with orchid pearl charm.",
+      "shopUrl": "https://byreclaim.com/products/skirt-with-dots",
+      "shopStore": "byreclaim.com",
+      "searchQuery": "pink lace panel blouse white tiered maxi skirt",
+      "productId": "product-explore-coquette-16",
+      "source": "team-attachments"
+    },
+    {
+      "id": "explore-coquette-17",
+      "styles": [
+        "coquette"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/coquette/17.jpg",
+      "pinId": null,
+      "pinUrl": null,
+      "board": "explore_coquette",
+      "createdAt": "2026-12-03T04:17:00Z",
+      "title": "White lace-cuff blouse and blush tiered maxi look",
+      "category": "top",
+      "colors": [
+        "white",
+        "pink",
+        "brown"
+      ],
+      "description": "White ribbed lace-up blouse with flared lace cuffs, blush tiered maxi skirt, matching pink hijab, and brown barrel bag.",
+      "shopUrl": "https://byreclaim.com/products/long-sleeve-top",
+      "shopStore": "byreclaim.com",
+      "searchQuery": "white lace cuff blouse blush tiered maxi skirt",
+      "productId": "product-explore-coquette-17",
+      "source": "team-attachments"
+    },
+    {
+      "id": "explore-coquette-18",
+      "styles": [
+        "coquette"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/coquette/18.jpg",
+      "pinId": null,
+      "pinUrl": null,
+      "board": "explore_coquette",
+      "createdAt": "2026-12-03T04:18:00Z",
+      "title": "Blush lace blouse and pearl bag coquette look",
+      "category": "top",
+      "colors": [
+        "pink",
+        "white"
+      ],
+      "description": "Blush pink lace-trimmed satin blouse with drawstring waist over a white tiered maxi skirt, pearl bag with orchid, pink hijab.",
+      "shopUrl": "https://byreclaim.com/products/cape-blouse",
+      "shopStore": "byreclaim.com",
+      "searchQuery": "blush pink lace blouse white maxi skirt women",
+      "productId": "product-explore-coquette-18",
+      "source": "team-attachments"
+    },
+    {
+      "id": "explore-coquette-19",
+      "styles": [
+        "coquette"
+      ],
+      "occasion": "everyday",
+      "caption": "",
+      "authorName": "Yusra",
+      "image": "/explore/coquette/19.jpg",
+      "pinId": null,
+      "pinUrl": null,
+      "board": "explore_coquette",
+      "createdAt": "2026-12-03T04:19:00Z",
+      "title": "Cream cable cardigan over floral tiered dress look",
+      "category": "outerwear",
+      "colors": [
+        "cream",
+        "pink"
+      ],
+      "description": "Cream cable-knit cardigan over a floral and pink animal-print tiered dress with dusty pink hijab and pearl necklace.",
+      "shopUrl": "https://damsonmadder.com/products/tabitha-merino-reversible-cardigan-navy-butter",
+      "shopStore": "damsonmadder.com",
+      "searchQuery": "cable knit cardigan floral tiered dress women",
+      "productId": "product-explore-coquette-19",
+      "source": "team-attachments"
     }
   ]
 }

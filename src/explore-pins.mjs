@@ -1,6 +1,6 @@
-// Curated Explore outfit pins from the team's localboard exports (streetwear, y2k, …).
-// Photos live under public/explore/<style>/; posts are seeded into the outfit store on first read
-// so likes/reports work without embedding image bytes in the database.
+// Curated Explore outfit pins from the team's localboard exports (streetwear, y2k, earthy, …).
+// Photos live under public/explore/<style>/ and are served as static assets.
+// Posts are seeded into the outfit store on first read so likes/reports work.
 import { readFile } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,7 +11,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(here, '..');
 const meta = JSON.parse(await readFile(join(here, 'explore-pins.json'), 'utf8'));
 
-export const CURATED_OUTFIT_OWNER = 'yusra-explore-pins';
+// Must be a UUID: Supabase `records.owner` is uuid-typed (string ids break /api/outfits).
+export const CURATED_OUTFIT_OWNER = '00000000-0000-4000-8000-0000000000e1';
 export const explorePins = Array.isArray(meta.items) ? meta.items : [];
 export const explorePinById = new Map(explorePins.map(p => [p.id, p]));
 
@@ -35,7 +36,7 @@ export async function readExplorePinImage(pin) {
   }
 }
 
-function curatedPost(pin) {
+export function curatedPost(pin) {
   return {
     id: pin.id,
     owner: CURATED_OUTFIT_OWNER,
@@ -59,7 +60,7 @@ function curatedPost(pin) {
 }
 
 let seeding = null;
-/** Idempotent: insert any missing curated outfit posts (metadata only). */
+/** Idempotent: insert any missing curated outfit posts (metadata only). Never throws to callers. */
 export async function ensureExplorePins() {
   if (!explorePins.length) return;
   if (!seeding) {
@@ -69,7 +70,18 @@ export async function ensureExplorePins() {
         if (await store.get('outfit_post', pin.id)) continue;
         await store.put('outfit_post', pin.id, curatedPost(pin), CURATED_OUTFIT_OWNER);
       }
-    })().finally(() => { seeding = null; });
+    })().catch(err => {
+      console.error('ensureExplorePins failed', err?.message || err);
+    }).finally(() => { seeding = null; });
   }
   await seeding;
+}
+
+/** Merge DB posts with curated pins so Explore still fills if store seeding fails. */
+export function withCuratedOutfits(posts) {
+  const byId = new Map((posts || []).map(p => [p.id, p]));
+  for (const pin of explorePins) {
+    if (!byId.has(pin.id)) byId.set(pin.id, curatedPost(pin));
+  }
+  return [...byId.values()];
 }

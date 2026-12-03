@@ -61,18 +61,25 @@ test('curated localboard pins seed Explore (streetwear + y2k + earthy)',async()=
   assert.ok(street.length>=16,'streetwear board pins are on Explore');
   assert.ok(y2k.length>=18,'y2k board pins are on Explore');
   assert.ok(earthy.length>=10,'earthy board pins are on Explore');
+  assert.ok(street[0].image.startsWith('/explore/streetwear/'),'curated cards use public image URLs');
   const filtered=(await anon('/outfits?style=streetwear')).data.items;
   assert.ok(filtered.length&&filtered.every(x=>x.styles.includes('streetwear')));
   const pin=street[0];
   const detail=await anon(`/outfits/${pin.id}`);
   assert.equal(detail.status,200);
   assert.equal(detail.data.status,'approved');
+  assert.ok(detail.data.image.startsWith('/explore/'));
   const photoRes=await anon(`/outfits/${pin.id}/image`);
   assert.equal(photoRes.status,200);assert.match(photoRes.type,/^image\/jpeg/);
   assert.equal((await other(`/outfits/${pin.id}/like`,'POST',{like:true})).data.likeCount,1);
   assert.equal((await other(`/outfits/${pin.id}`,'DELETE')).status,403,'curated pins are not deletable by shoppers');
   const earthyImg=await anon(`/outfits/${earthy[0].id}/image`);
   assert.equal(earthyImg.status,200);assert.match(earthyImg.type,/^image\/jpeg/);
+});
+
+test('curated owner id is a UUID (Supabase records.owner)',async()=>{
+  const {CURATED_OUTFIT_OWNER}=await import('../src/explore-pins.mjs');
+  assert.match(CURATED_OUTFIT_OWNER,/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
 });
 
 test('short feedback form (v3) is validated and summarised',async()=>{

@@ -9,7 +9,7 @@ import { categories, modestyMatch } from './preferences.mjs';
 import { AESTHETICS, colorFamilies, productAesthetics } from './taxonomy.mjs';
 import { shareName, personId, ensurePerson } from './collections.mjs';
 import { hash, HttpError, id as newId, now, safeUrl, text } from './util.mjs';
-import { ensureExplorePins, explorePinById, isCuratedOutfitId, readExplorePinImage } from './explore-pins.mjs';
+import { curatedPost, ensureExplorePins, explorePinById, isCuratedOutfitId, readExplorePinImage, withCuratedOutfits } from './explore-pins.mjs';
 
 export const OCCASIONS = ['everyday','uni & work','eid & events','wedding guest','travel','active'];
 const IMAGE_TYPES = ['image/jpeg','image/png','image/webp'];
@@ -114,7 +114,11 @@ export function similarProducts(piece, catalog, prefs, n = 4) {
 
 // ---------- Reading ----------
 export function postCard(post, viewer, isOwner = post.owner === viewer?.id) {
-  return { id: post.id, image: `/api/outfits/${post.id}/image`, caption: post.caption, authorName: post.authorName, authorId: post.owner ? personId(post.owner) : null, styles: post.styles, occasion: post.occasion,
+  // Curated localboard pins use static public/ URLs so Vercel CDN serves them (serverless FS may lack public/).
+  const image = (post.curated || isCuratedOutfitId(post.id)) && (post.imagePath || explorePinById.get(post.id)?.image)
+    ? (post.imagePath || explorePinById.get(post.id).image)
+    : `/api/outfits/${post.id}/image`;
+  return { id: post.id, image, caption: post.caption, authorName: post.authorName, authorId: post.owner ? personId(post.owner) : null, styles: post.styles, occasion: post.occasion,
     likeCount: post.likeCount || 0, liked: !!(viewer && post.likes?.[hash(`like:${viewer.id}`).slice(0, 16)]), pieceCount: post.pieces?.length || 0,
     status: post.status, mine: isOwner, detection: post.detection, createdAt: post.createdAt };
 }
@@ -122,7 +126,9 @@ export const likeKey = userId => hash(`like:${userId}`).slice(0, 16);
 // owners: only these authors (the Following tab); liked: only outfits the viewer liked (Saved → Liked outfits).
 export async function listOutfits(viewer, { style = '', occasion = '', mine = false, owners = null, liked = false } = {}) {
   await ensureExplorePins();
-  const all = await store.list('outfit_post', undefined, 2000);
+  const listed = await store.list('outfit_post', undefined, 2000);
+  // Always merge curated pins in-memory so a store seed failure cannot empty Explore.
+  const all = (!mine && !owners && !liked) ? withCuratedOutfits(listed) : listed;
   const mineOnly = mine || owners || liked ? false : true;
   return all.filter(p => (mine ? p.owner === viewer?.id : (p.status === 'approved' || (mineOnly && p.owner === viewer?.id))) && !p.hidden)
     .filter(p => !owners || owners.has(p.owner)).filter(p => !liked || !!(viewer && p.likes?.[likeKey(viewer.id)]))
@@ -131,11 +137,12 @@ export async function listOutfits(viewer, { style = '', occasion = '', mine = fa
 }
 export async function getOutfit(postId, viewer, { admin = false, catalog = [], prefs = null } = {}) {
   await ensureExplorePins();
-  const post = await store.get('outfit_post', postId);
+  let post = await store.get('outfit_post', postId);
+  if (!post && isCuratedOutfitId(postId)) post = curatedPost(explorePinById.get(postId));
   if (!canSee(post, viewer, admin) || (post.hidden && !admin && post.owner !== viewer?.id)) throw new HttpError(404, 'Outfit not found');
   const pieces = (post.pieces || []).map(piece => ({ ...piece, products: piece.category === 'hijab' ? [] : similarProducts(piece, catalog, prefs, 4),
     searchUrl: `/search/results?q=${encodeURIComponent(piece.query)}` }));
-  return { ...postCard(post, viewer), tagged: post.tagged || [], pieces, pinUrl: post.pinUrl || null };
+  return { ...postCard(post, viewer), tagged: post.tagged || [], pieces, pinUrl: post.pinUrl || explorePinById.get(postId)?.pinUrl || null };
 }
 export async function outfitImage(postId, viewer, admin) {
   await ensureExplorePins();
